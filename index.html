@@ -4,6 +4,1917 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Maths Street Race by Shlok Barnwal – 2 Player Math Racing Game</title>
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maths Street Race by Shlok Barnwal – 2 Player Math Racing Game</title>
+  <meta name="description" content="Maths Street Race, made by Shlok Barnwal. Free 2 player maths racing game for 1st to 10th std: add, subtract, multiply, divide and race your friend.">
+
+<!-- ========== CSS: how the page looks ========== -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    overflow: hidden; background: #0b0f16; color: #f2f4f7;
+    font-family: Bahnschrift, "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; }
+  button {
+    font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 4px;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  /* Menus */
+  .screen {
+    position: fixed; inset: 0; overflow: auto; padding: 28px 24px;
+    display: flex; flex-direction: column;
+    background: linear-gradient(rgba(8, 11, 17, .35), rgba(8, 11, 17, .86) 60%);
+  }
+  .screen > div { width: 100%; max-width: 460px; margin: auto auto 0; padding-bottom: 3vh; }
+  h1 { margin: 0 0 10px; font-size: clamp(46px, 14vw, 76px); line-height: .95; }
+  h2 { margin: 0 0 18px; font-size: 32px; }
+  p { margin: 0 0 22px; font-size: 18px; line-height: 1.45; }
+  .main { width: 100%; padding: 16px; background: #ff9d3c; color: #14100a; font-size: 23px; font-weight: bold; }
+  .plain { padding: 14px 4px; margin-top: 6px; background: none; font-size: 17px; text-decoration: underline; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choices button { padding: 15px 14px; text-align: left; font-size: 20px; background: rgba(28, 35, 47, .92); }
+  .choices button:hover { background: #ff9d3c; color: #14100a; }
+  .wide { grid-column: 1 / -1; }
+  .choices [aria-pressed] { display: flex; align-items: center; gap: 10px; }
+  .choices [aria-pressed]::before { content: ""; flex: none; width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 3px; }
+  .choices [aria-pressed]:hover { background: rgba(28, 35, 47, .92); color: inherit; }
+  .choices [aria-pressed="true"], .choices [aria-pressed="true"]:hover { background: #ff9d3c; color: #14100a; }
+  .choices [aria-pressed="true"]::before { content: "✓"; font-size: 17px; line-height: 17px; text-align: center; font-weight: bold; }
+  #goBtn { margin-top: 14px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .fields label { font-size: 15px; }
+  .fields input { width: 100%; margin-top: 4px; padding: 12px; border: 0; border-radius: 4px; background: rgba(28, 35, 47, .92); color: inherit; font: inherit; font-size: 19px; border-left: 5px solid var(--c); }
+  h3 { margin: 18px 0 8px; font-size: 18px; }
+  .lengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .lengths button { padding: 12px 4px; font-size: 18px; background: rgba(28, 35, 47, .92); }
+  .lengths [aria-pressed="true"] { background: #f2f4f7; color: #10151d; }
+  #review { margin: 0 0 18px; padding: 0; list-style: none; max-height: 24vh; overflow: auto; font-size: 18px; }
+  #review li { padding: 5px 0; } #review b { color: #6fe39a; }
+  .main:disabled { background: #3a4252; color: #c3c9d3; cursor: default; }
+  table { width: 100%; margin: 0 0 22px; border-collapse: collapse; font-size: 18px; }
+  th, td { padding: 9px 0; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, .25); }
+  th:first-child, td:first-child { text-align: left; }
+
+  /* Race */
+  #race { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: #0b0f16; font-size: 15px; }
+  #bar span { flex: 1; min-width: 0; }
+  #bar button { padding: 9px 13px; background: #232b38; }
+  #panes, #pads { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  #panes { flex: 1; min-height: 0; }
+  #pads { background: #0b0f16; }
+  .p1 { --c: #ff5a4d; } .p2 { --c: #6db7ff; }
+  .pane { position: relative; min-width: 0; overflow: hidden; border-top: 4px solid var(--c); }
+  .question { background: rgba(9, 13, 20, .84); padding: 7px 8px 9px; text-align: center; }
+  .head { display: flex; gap: 6px; align-items: center; justify-content: space-between; font-size: 15px; color: var(--c); font-weight: bold; }
+  .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .score { white-space: nowrap; }
+  .streak { display: flex; gap: 3px; margin-left: auto; }
+  .streak i { width: 11px; height: 7px; background: #3a4252; transform: skewX(-20deg); } .streak i.on { background: #ffd34d; }
+  .sum { min-height: 42px; display: flex; align-items: center; justify-content: center; font-size: clamp(19px, 5.4vw, 38px); font-weight: bold; line-height: 1.1; }
+  .typed {
+    height: 42px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden;
+    border-radius: 4px; background: #f2f4f7; color: #10151d; font-size: clamp(18px, 5vw, 28px); font-weight: bold;
+  }
+  .typed::after { content: ""; width: 2px; height: 24px; margin-left: 3px; background: #10151d; animation: blink 1s steps(2) infinite; }
+  .typed.good { background: #6fe39a; } .typed.bad { background: #ff8f85; }
+  .typed.good::after, .typed.bad::after { display: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .msg { min-height: 25px; margin-top: 6px; text-align: center; font-size: 17px; font-weight: bold; }
+  .msg span { padding: 3px 9px; border-radius: 4px; background: rgba(9, 13, 20, .84); }
+  .msg span:empty { display: none; }
+  .foot { position: absolute; left: 8px; right: 8px; bottom: 7px; text-shadow: 0 1px 4px #000; }
+  .speed { display: flex; align-items: baseline; gap: 5px; font-size: 26px; font-weight: bold; } .place { margin-left: auto; font-size: 22px; } .speed small { font-size: 13px; font-weight: normal; }
+  .track { position: relative; height: 6px; margin: 5px 5px 4px; background: rgba(255, 255, 255, .4); border-radius: 3px; }
+  .dot { position: absolute; top: -3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #0b0f16; transition: left .5s; }
+  .dot.a { background: #ff5a4d; } .dot.b { background: #6db7ff; }
+  .pad { width: 100%; max-width: 420px; margin: auto; padding: 5px; display: grid; gap: 4px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: clamp(34px, 6.4vh, 52px); }
+  .pad button { min-width: 0; padding: 0; background: #232b38; font-size: 21px; touch-action: none; }
+  .pad button:active { background: #465268; }
+  .pad .go { background: var(--c); color: #0b0f16; font-weight: bold; }
+  #help { display: none; padding: 2px 12px 8px; background: #0b0f16; font-size: 14px; text-align: center; }
+  @media (hover: hover) and (min-width: 700px) { #help { display: block; } }
+  #count { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .lights { display: flex; gap: 12px; padding: 14px 18px; background: #0a0c10; border-radius: 10px; box-shadow: 0 8px 40px #000; }
+  .lights i { width: 54px; height: 54px; border-radius: 50%; background: #23272e; box-shadow: inset 0 0 0 4px #15181d; }
+  .lights i.red { background: #ff2a1c; box-shadow: 0 0 34px #ff2a1c; } .lights i.green { background: #2cf07c; box-shadow: 0 0 34px #2cf07c; }
+  /* Big screens and TVs: --u grows with the screen, so everything keeps its proportions */
+  @media (min-width: 900px) {
+    :root { --u: min(1vw, 1.78vh); }
+    .screen { padding: calc(2 * var(--u)) 6vw; background: linear-gradient(90deg, rgba(8, 11, 17, .9) 25%, rgba(8, 11, 17, .1) 75%); }
+    .screen > div { max-width: calc(44 * var(--u)); margin: auto auto auto 0; padding: 0; }
+    h1 { font-size: calc(6.4 * var(--u)); } h2 { font-size: calc(3 * var(--u)); margin-bottom: calc(1.2 * var(--u)); }
+    h3 { font-size: calc(1.7 * var(--u)); margin: calc(1.2 * var(--u)) 0 calc(.6 * var(--u)); }
+    p, table, #review { font-size: calc(1.7 * var(--u)); margin-bottom: calc(1.4 * var(--u)); }
+    th, td { padding: calc(.7 * var(--u)) 0; }
+    .main { font-size: calc(2.2 * var(--u)); padding: calc(1.2 * var(--u)); }
+    .plain { font-size: calc(1.6 * var(--u)); padding: calc(1 * var(--u)) 0; }
+    .choices button { font-size: calc(1.9 * var(--u)); padding: calc(1.05 * var(--u)) calc(1.2 * var(--u)); }
+    .choices, .lengths, .fields { gap: calc(.7 * var(--u)); }
+    .choices [aria-pressed]::before { width: calc(1.9 * var(--u)); height: calc(1.9 * var(--u)); font-size: calc(1.6 * var(--u)) !important; line-height: calc(1.6 * var(--u)) !important; }
+    .lengths button { font-size: calc(1.7 * var(--u)); padding: calc(.9 * var(--u)) 0; }
+    .fields label { font-size: calc(1.4 * var(--u)); } .fields input { font-size: calc(1.9 * var(--u)); padding: calc(.9 * var(--u)); }
+    #bar { font-size: calc(1.3 * var(--u)); padding: calc(.5 * var(--u)) calc(1.2 * var(--u)); gap: calc(.7 * var(--u)); }
+    #bar button { padding: calc(.55 * var(--u)) calc(1.2 * var(--u)); }
+    #panes, #pads { gap: calc(.4 * var(--u)); }
+    .question { padding: calc(.5 * var(--u)) calc(1.4 * var(--u)) calc(.8 * var(--u)); }
+    .head { font-size: calc(1.7 * var(--u)); gap: calc(1 * var(--u)); }
+    .streak i { width: calc(1.9 * var(--u)); height: calc(.9 * var(--u)); }
+    .sum { font-size: calc(3.8 * var(--u)); min-height: calc(4.6 * var(--u)); }
+    .typed { font-size: calc(2.8 * var(--u)); height: calc(3.8 * var(--u)); } .typed::after { height: calc(2.6 * var(--u)); width: calc(.2 * var(--u)); }
+    .msg { font-size: calc(2 * var(--u)); margin-top: calc(.8 * var(--u)); }
+    .foot { left: calc(1.4 * var(--u)); right: calc(1.4 * var(--u)); bottom: calc(.9 * var(--u)); }
+    .speed { font-size: calc(2.7 * var(--u)); } .speed small { font-size: calc(1.3 * var(--u)); } .place { font-size: calc(2.5 * var(--u)); }
+    .track { height: calc(.5 * var(--u)); margin: calc(.5 * var(--u)) calc(.6 * var(--u)); }
+    .dot { width: calc(1.3 * var(--u)); height: calc(1.3 * var(--u)); top: calc(-.4 * var(--u)); margin-left: calc(-.65 * var(--u)); }
+    .pad { max-width: calc(42 * var(--u)); padding: calc(.5 * var(--u)); gap: calc(.4 * var(--u)); grid-auto-rows: calc(3.7 * var(--u)); }
+    .pad button { font-size: calc(2.3 * var(--u)); }
+    #help { display: block; font-size: calc(1.15 * var(--u)); padding: 0 0 calc(.6 * var(--u)); }
+    .lights { padding: calc(1.2 * var(--u)) calc(1.6 * var(--u)); gap: calc(1.2 * var(--u)); } .lights i { width: calc(6 * var(--u)); height: calc(6 * var(--u)); }
+  }
+  /* Narrow phones */
+  @media (max-width: 400px) {
+    #bar { font-size: 13px; gap: 5px; padding-left: 8px; } #bar button { padding: 9px 8px; } #bar .full { display: none; }
+    .choices button { font-size: 17px; padding: 13px 9px; } .choices [aria-pressed] { gap: 6px; } .lengths button { font-size: 15px; }
+    .screen { padding: 20px 16px; }
+  }
+  /* Phones held sideways: number pads go to the outer sides, cars in the middle */
+  @media (max-height: 500px) and (min-aspect-ratio: 4/3) {
+    #race:not(.hidden) { display: grid; grid-template-columns: 1fr 1.6fr 1.6fr 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 0 3px; }
+    #bar { grid-column: 1 / -1; padding: 3px 8px; font-size: 13px; } #bar button { padding: 6px 12px; }
+    #panes, #pads { display: contents; }
+    .pane { grid-row: 2; } .pane.p1 { grid-column: 2; } .pane.p2 { grid-column: 3; }
+    #pads > div { grid-row: 2; min-height: 0; } #pads > .p1 { grid-column: 1; } #pads > .p2 { grid-column: 4; }
+    .pad { height: 100%; grid-auto-rows: minmax(0, 1fr); max-width: none; padding: 4px; }
+    .question { padding: 3px 6px 5px; } .head { font-size: 13px; }
+    .sum { min-height: 30px; font-size: clamp(17px, 3.1vw, 27px); } .typed { height: 32px; font-size: 20px; } .typed::after { height: 20px; }
+    .msg { font-size: 15px; } .speed { font-size: 20px; } .place { font-size: 18px; }
+    #help { display: none; }
+    .screen { padding: 14px 24px; } .screen > div { max-width: 600px; }
+    h1 { font-size: 34px; } h2 { font-size: 23px; margin-bottom: 9px; } h3 { font-size: 15px; margin: 8px 0 5px; } p { font-size: 15px; margin-bottom: 9px; }
+    .main { padding: 10px; font-size: 18px; } .plain { padding: 8px 0; font-size: 15px; }
+    #stdList { grid-template-columns: repeat(5, 1fr); } .choices button { padding: 10px 8px; font-size: 16px; } .lengths button { padding: 8px; font-size: 15px; }
+    .fields { margin-bottom: 8px; } .fields input { padding: 8px; font-size: 16px; }
+    th, td { padding: 4px 0; } table { font-size: 15px; margin-bottom: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .typed::after { animation: none; } }
+</style>
+</head>
+
+<!-- ========== HTML: what is on the page ========== -->
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+
+<div id="home" class="screen"><div>
+  <h1>Maths Street Race</h1>
+  <p>Type the right answer to drive. Get 3 in a row for a turbo. First across the line wins.</p>
+  <div class="fields">
+    <label class="p1">Player 1 name<input id="name0" maxlength="12" autocomplete="off"></label>
+    <label class="p2">Player 2 name<input id="name1" maxlength="12" autocomplete="off"></label>
+  </div>
+  <button class="main" id="startBtn">Start</button>
+  <button class="plain full">Full screen</button>
+    <p>Made by Shlok Barnwal</p>
+</div></div>
+
+<div id="stdScreen" class="screen hidden"><div>
+  <h2 id="stdTitle"></h2>
+  <div class="choices" id="stdList"></div>
+  <button class="plain" id="backHome">Back</button>
+</div></div>
+
+<div id="opScreen" class="screen hidden"><div>
+  <h2 id="opTitle"></h2>
+  <div class="choices">
+    <button data-op="mul" aria-pressed="false">Multiplication</button>
+    <button data-op="div" aria-pressed="false">Division</button>
+    <button data-op="sub" aria-pressed="false">Subtraction</button>
+    <button data-op="add" aria-pressed="false">Addition</button>
+  </div>
+  <h3>Race length</h3>
+  <div class="lengths" id="lengths"></div>
+  <button class="main" id="goBtn" disabled>Choose at least one</button>
+  <button class="plain" id="backStd">Back</button>
+</div></div>
+
+<div id="race" class="hidden">
+  <div id="bar"><span id="info"></span><button class="full">Full screen</button><button id="soundBtn">Sound on</button><button id="exitBtn">Exit</button></div>
+  <div id="panes"></div>
+  <div id="pads"></div>
+  <div id="help">Keyboard: Player 1 uses the number row, Backspace and Space for Go. Player 2 uses the number pad, Delete and Enter for Go.</div>
+</div>
+<div id="count" class="hidden"><div class="lights"><i></i><i></i><i></i></div></div>
+
+<div id="result" class="screen hidden"><div>
+  <h1 id="winner"></h1>
+  <p id="tally"></p>
+  <table><thead><tr><th>Driver</th><th>Points</th><th>Right</th><th>Wrong</th><th>Avg time</th></tr></thead><tbody id="rows"></tbody></table>
+  <div id="reviewBox"><h3>Sums to practise</h3><ul id="review"></ul></div>
+  <button class="main" id="againBtn">Race again</button>
+  <button class="plain" id="changeBtn">Change std or sums</button>
+</div></div>
+
+<!-- ========== JavaScript part 1: the maths ========== -->
+<script>
+// ----- Settings: change these numbers to change the game! -----
+const LENGTHS     = { Short: 5, Normal: 10, Long: 15 };  // correct answers to reach the finish
+const POINTS      = 10;    // points for each correct answer
+const TURBO_EVERY = 3;     // right answers in a row for a turbo
+const TURBO_BONUS = 5;     // extra points (and extra distance) from a turbo
+const WRONG_WAIT  = 2200;  // wait after a wrong answer (1000 = 1 second)
+
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = list => list[rand(0, list.length - 1)];
+
+// Number sizes for 1st to 10th std: [first from, first to, second from, second to]
+// Whole numbers only. Change these to make a std easier or harder.
+const LEVELS = {
+  add: [[1, 9, 1, 9], [10, 50, 1, 9], [11, 89, 11, 89], [100, 899, 11, 99], [100, 899, 100, 899],
+        [1000, 4999, 100, 999], [1000, 9999, 1000, 9999], [10000, 49999, 1000, 9999], [10000, 99999, 10000, 99999], [100000, 499999, 10000, 99999]],
+  // Subtraction: [answer from, answer to, number taken away from, to]
+  sub: [[1, 9, 1, 9], [2, 41, 2, 9], [11, 50, 11, 49], [50, 800, 11, 99], [100, 500, 100, 499],
+        [500, 4999, 100, 999], [1000, 5000, 1000, 4999], [5000, 49999, 1000, 9999], [10000, 50000, 10000, 49999], [100000, 499999, 10000, 99999]],
+  mul: [[1, 5, 1, 5], [2, 5, 1, 10], [2, 10, 2, 10], [11, 60, 3, 9], [11, 40, 11, 25],
+        [12, 60, 12, 40], [21, 99, 12, 60], [101, 399, 6, 19], [101, 500, 12, 50], [201, 999, 21, 99]],
+  // Division: [answer from, answer to, divide by from, to], so it always divides exactly
+  div: [[1, 5, 1, 5], [1, 10, 2, 5], [2, 10, 2, 10], [11, 30, 3, 9], [11, 60, 5, 15],
+        [21, 99, 6, 20], [50, 200, 6, 25], [100, 400, 11, 30], [100, 600, 12, 50], [200, 999, 15, 99]]
+};
+
+// Makes one sum and its answer for a std and an operation
+function sumFor(s, kind) {
+  const r = LEVELS[kind][s - 1], a = rand(r[0], r[1]), b = rand(r[2], r[3]);
+  if (kind === "add") return { text: `${a} + ${b}`, answer: a + b };
+  if (kind === "sub") return { text: `${a + b} − ${b}`, answer: a };
+  if (kind === "mul") return { text: `${a} × ${b}`, answer: a * b };
+  return { text: `${a * b} ÷ ${b}`, answer: a };
+}
+</script>
+
+<!-- ========== JavaScript part 2: the 3D graphics ========== -->
+<script>
+const canvas = $("view");
+const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+// What the 3D scene needs to know about the cars
+const cars = [
+  { x: -1.9, z: 0, speed: 33, boost: 0, brake: 0, color: [.55, .025, .02] },
+  { x: 1.9, z: 0, speed: 33, boost: 0, brake: 0, color: [.05, .16, .34] }
+];
+let finishZ = null, raining = false, quality = 1, smoke = [], drawScene = () => {};
+
+if (gl) {
+  const VERT = `
+    attribute vec3 aP, aN;
+    uniform mat4 uVP; uniform vec3 uPos, uScl; uniform float uYaw, uSpin; uniform vec2 uBend; uniform float uFlip;
+    varying vec3 vW, vN, vL;
+    vec3 turn(vec3 p) {
+      float c = cos(uSpin), s = sin(uSpin); p.yz = vec2(c*p.y - s*p.z, s*p.y + c*p.z);
+      c = cos(uYaw); s = sin(uYaw); p.xz = vec2(c*p.x + s*p.z, -s*p.x + c*p.z); return p;
+    }
+    void main() {
+      vL = aP; vN = turn(aN); vW = turn(aP * uScl) + uPos; vW.y *= uFlip;
+      vec3 p = vW; p.xy += uBend * p.z * p.z;
+      gl_Position = uVP * vec4(p, 1.);
+    }`;
+  const FRAG = `
+    precision highp float;
+    varying vec3 vW, vN, vL;
+    uniform vec3 uCam, uCol, uScl, uCarA, uCarB; uniform float uZ, uSeed, uWet; uniform int uMat;
+    float hash(vec2 p) { p = fract(p * vec2(.1031, .1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.31); }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+      return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
+    }
+    vec3 sky(vec3 d) {
+      float h = max(d.y, 0.);
+      vec3 c = mix(vec3(.85, .33, .12), vec3(.27, .15, .24), smoothstep(0., .17, h));
+      c = mix(c, vec3(.018, .035, .09), smoothstep(.08, .55, h));
+      c += vec3(1., .45, .15) * pow(max(dot(d, normalize(vec3(-.12, .05, -1.))), 0.), 40.) * .7;
+      return c * (.25 + .75 * smoothstep(-.7, 1., -d.z));
+    }
+    vec3 lamps(vec3 p) {              // warm pools of light under the street lamps
+      float z = mod(uZ - p.z, 40.) - 20.; float x = abs(p.x) - 5.4;
+      return vec3(1., .56, .22) * exp(-z*z/75. - x*x/16.);
+    }
+    vec3 beam(vec3 car, vec3 p) {     // headlights, tail light glow and shadow for one car
+      float d = -p.z - car.y, x = p.x - car.x;
+      float w = 1.1 + max(d, 0.) * .13;
+      vec3 c = vec3(1., .93, .78) * exp(-x*x/(w*w)) * smoothstep(2., 6., d) * exp(-max(d, 0.)/24.) * 1.1;
+      return c + vec3(1., .04, .02) * exp(-x*x*.7 - pow(d + 3.4, 2.)*.55) * car.z;
+    }
+    float shade(vec3 car, vec3 p) {
+      vec2 q = abs(vec2(p.x - car.x, -p.z - car.y)) - vec2(.75, 1.95);
+      return smoothstep(-.1, .55, length(max(q, 0.)));
+    }
+    void main() {
+      vec3 v = normalize(vW - uCam), n = normalize(vN), c;
+      if (dot(n, v) > 0.) n = -n;
+      float dist = length(vW - uCam), alpha = 1.;
+      vec3 amb = mix(vec3(.05, .045, .05), vec3(.16, .15, .24), n.y*.5 + .5);
+      vec3 sun = vec3(.9, .4, .17) * max(dot(n, normalize(vec3(-.3, .35, -1.))), 0.) * .7;
+      if (uMat == 9) { gl_FragColor = vec4(uCol * smoothstep(60., 5., dist), 1.); return; }  // rain and speed lines
+      if (uMat == 8) {                                   // sky
+        c = sky(v);
+        float cl = noise(v.xz/(v.y + .12)*1.6)*.65 + noise(v.xz/(v.y + .12)*4.)*.35;
+        c = mix(c, c*.45 + vec3(.13, .05, .05), smoothstep(.45, .8, cl) * smoothstep(.02, .15, v.y));
+        c *= mix(1., .55, (uWet - 1.)*2.); if (v.y < -.004) c = vec3(.02);
+        gl_FragColor = vec4(pow(1. - exp(-c*1.7), vec3(.75)), 1.); return;
+      }
+      if (uMat == 0) {                                   // road and ground
+        vec2 w = vec2(vW.x, uZ - vW.z);
+        float fade = exp(-dist/28.);
+        float g = noise(w*vec2(9., 9.))*.5 + hash(floor(w*38.))*.5;
+        float patch1 = noise(w*vec2(.5, .09));
+        float ax = abs(w.x);
+        vec3 base = vec3(.075, .078, .085) * (.72 + .5*patch1) * mix(1., .55 + g*.9, fade);
+        base *= 1. - .16*exp(-pow(abs(abs(ax - 1.9) - .75), 2.)*9.);
+        float aa = .015 + dist*.0022;
+        float dash = step(mod(w.y, 12.), 4.5) * smoothstep(.075 + aa, .075, ax);
+        float side = smoothstep(.07 + aa, .07, abs(ax - 5.));
+        float paint = max(dash, side) * (.75 + .25*g);
+        base = mix(base, vec3(.62), paint);
+        if (ax > 6.9) base = vec3(.03, .036, .03) * (.6 + g*.7);
+        float wet = ax < 6.9 ? (smoothstep(.35, .75, patch1)*.6 + .22) * uWet : 0.;
+        vec3 r = reflect(v, normalize(vec3((g - .5)*.10*fade, 1., (g - .5)*.10*fade)));
+        r.y = abs(r.y) + .03;
+        float fr = .03 + .75*pow(1. - max(-v.y, 0.), 5.);
+        float sh = shade(uCarA, vW) * shade(uCarB, vW);
+        c = base * (amb*2.2*sh + lamps(vW)*2.1*(.25 + .75*sh) + beam(uCarA, vW)*2. + beam(uCarB, vW)*2.);
+        c += sky(r) * fr * wet * (.35 + .65*sh);
+        c += (beam(uCarA, vW) + beam(uCarB, vW)) * wet * .06;
+        vec2 ca = abs(vec2(vW.x - uCarA.x, -vW.z - uCarA.y + .8)), cb = abs(vec2(vW.x - uCarB.x, -vW.z - uCarB.y + .8));
+        float near = max(smoothstep(1.7, .7, ca.x)*smoothstep(5.5, 2., ca.y), smoothstep(1.7, .7, cb.x)*smoothstep(5.5, 2., cb.y));
+        alpha = 1. - near * min(wet, 1.) * .62;          // lets the mirrored car show through
+      } else if (uMat == 1 || uMat == 2) {               // car paint and glass
+        vec3 r = reflect(v, n);
+        bool glass = uMat == 2 && !(n.y > .72 && vL.z > -.45 && vL.z < 1.05);
+        float fr = pow(1. - max(dot(-v, n), 0.), 4.);
+        vec3 env = r.y > 0. ? sky(r) : vec3(.03, .03, .035);
+        env = mix(vec3(.03, .03, .035), env, smoothstep(-.12, .12, r.y));
+        float lz = mod(uZ - vW.z + r.z*3., 40.) - 20.;   // lamps sliding over the body
+        env += vec3(1., .62, .3) * exp(-lz*lz/9.) * smoothstep(.25, .75, r.y) * 1.3;
+        vec3 body = glass ? vec3(.008, .01, .014) : uCol;
+        c = body * (amb*4.5 + sun*1.5 + lamps(vW)*1.8 + max(n.z, 0.)*.32) + env * (glass ? .22 + .7*fr : .13 + .6*fr);
+        if (!glass && uMat == 1) {                       // panel gaps
+          float gap = smoothstep(.012, .004, abs(vL.z - .2)) + smoothstep(.012, .004, abs(vL.z + .95));
+          if (vL.y > .3 && abs(vL.x) > .8) c *= 1. - .8*min(gap, 1.);
+          c *= .45 + .55*smoothstep(.2, .55, vL.y);
+        }
+      } else if (uMat == 3) { c = uCol;                  // glowing parts
+      } else if (uMat == 4) {                            // buildings with lit windows
+        vec3 q = vL * uScl; vec2 u = abs(n.x) > .5 ? q.zy : q.xy;
+        vec2 cell = floor(u/vec2(2.4, 3.2)), f = fract(u/vec2(2.4, 3.2));
+        float win = step(.18, f.x)*step(f.x, .82)*step(.28, f.y)*step(f.y, .8)*step(abs(n.y), .5);
+        float h = hash(cell + uSeed*17.3 + n.x*5.);
+        c = vec3(.055, .055, .07) * (amb*3. + sun);
+        c = mix(c, h > .68 ? mix(vec3(1., .6, .27), vec3(.7, .8, 1.), step(.93, h))*(.25 + h*.6) : sky(reflect(v, n))*.2, win);
+      } else if (uMat == 6) {                            // finish banner
+        float k = mod(floor(vL.x*20.) + floor(vL.y*4.), 2.); c = mix(vec3(.02), vec3(1.1), k);
+      } else if (uMat == 7) {                            // soft glow
+        float a = max(1. - length(vL.xy)*2., 0.); a = a*a*a;
+        gl_FragColor = vec4(uCol*a, 1.); return;
+      } else {                                           // plain material
+        c = uCol * (amb*3.5 + sun*1.6 + lamps(vW)*1.6 + (beam(uCarA, vW) + beam(uCarB, vW))*.8);
+        vec3 r = reflect(v, n); c += sky(vec3(r.x, abs(r.y), r.z)) * .06;
+      }
+      vec3 fogDir = normalize(vec3(v.x, .02, v.z));
+      c = mix(c, sky(fogDir)*.62, 1. - exp(-pow(dist/210., 1.7)));
+      gl_FragColor = vec4(pow(1. - exp(-c*1.7), vec3(.75)), alpha);
+    }`;
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const U = {};
+  for (const n of ["uVP", "uPos", "uScl", "uYaw", "uSpin", "uBend", "uCam", "uCol", "uCarA", "uCarB", "uZ", "uSeed", "uWet", "uFlip", "uMat"]) U[n] = gl.getUniformLocation(prog, n);
+  const aP = gl.getAttribLocation(prog, "aP"), aN = gl.getAttribLocation(prog, "aN");
+  gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aN);
+
+  // --- Shapes ---
+  function mesh(verts) {           // list of x,y,z,nx,ny,nz
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    return { b, n: verts.length / 6 };
+  }
+  const boxV = [];
+  for (let axis = 0; axis < 3; axis++) for (const s of [-.5, .5]) {
+    for (const [a, b] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, -.5], [.5, .5], [-.5, .5]]) {
+      const p = [0, 0, 0], n = [0, 0, 0];
+      p[axis] = s; p[(axis + 1) % 3] = a; p[(axis + 2) % 3] = b; n[axis] = s * 2;
+      boxV.push(...p, ...n);
+    }
+  }
+  const box = mesh(boxV);
+  const quad = mesh([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, -.5], [.5, .5], [-.5, .5]].flatMap(p => [...p, 0, 0, 0, 1]));
+  // Long ground made of strips, so it can bend with the road
+  const groundV = [];
+  for (let i = 0; i < 90; i++) {
+    const z0 = 12 - 420 * Math.pow(i / 90, 1.6), z1 = 12 - 420 * Math.pow((i + 1) / 90, 1.6);
+    for (const [x, z] of [[-1, z0], [1, z0], [1, z1], [-1, z0], [1, z1], [-1, z1]]) groundV.push(x * 160, 0, z, 0, 1, 0);
+  }
+  const ground = mesh(groundV);
+  const railV = [];
+  for (let i = 0; i < 60; i++) {
+    const z0 = 10 - 330 * Math.pow(i / 60, 1.5), z1 = 10 - 330 * Math.pow((i + 1) / 60, 1.5);
+    const strip = (x0, y0, x1, y1, n) => { for (const [a, z] of [[0, z0], [1, z0], [1, z1], [0, z0], [1, z1], [0, z1]]) railV.push(a ? x1 : x0, a ? y1 : y0, z, ...n); };
+    strip(0, 0, .16, .3, [-.8, .6, 0]); strip(.16, .3, .22, .85, [-1, .1, 0]); strip(.22, .85, .45, .85, [0, 1, 0]);
+  }
+  const rail = mesh(railV);
+  // Rain falls down, speed lines stretch along the road
+  const rainV = [], lineV = [], rnd = (a, b) => a + Math.random() * (b - a);
+  const streak = (out, x, y, z, w, h, l) => { for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) out.push(x + a * w, y + b * h, z - b * l, 0, 0, 1); };
+  for (let i = 0; i < 650; i++) streak(rainV, rnd(-9, 9), rnd(0, 10), rnd(-24, 0), .014, .6, 0);
+  for (let i = 0; i < 70; i++) { const a = rnd(0, 3.14), q = rnd(4, 6.5); streak(lineV, Math.cos(a) * q, .3 + Math.sin(a) * q * .8, rnd(-40, 0), .03, 0, rnd(2, 5)); }
+  const rain = mesh(rainV), lines = mesh(lineV);
+  // Wheel: a cylinder lying on its side
+  const wheelV = [], rimV = [];
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * 6.2832, b = (i + 1) / 24 * 6.2832, A = [Math.cos(a), Math.sin(a)], B = [Math.cos(b), Math.sin(b)];
+    for (const [x, p] of [[-.5, A], [.5, A], [.5, B], [-.5, A], [.5, B], [-.5, B]]) wheelV.push(x, ...p, 0, ...p);
+    for (const s of [-1, 1]) {
+      for (const p of [[0, 0], A, B]) wheelV.push(s * .5, ...p, s, 0, 0);
+      if (i % 4 < 2) for (const p of [[0, 0], A, B]) rimV.push(s * .5, ...p, s, 0, 0);
+    }
+  }
+  const wheel = mesh(wheelV), rim = mesh(rimV);
+  // Car body: smooth skin stretched over slices [forward, half width, bottom, top]
+  function skin(slices, tuck) {
+    const N = 40, rows = [];
+    const fine = [];
+    for (let i = 0; i < slices.length - 1; i++) for (let k = 0; k < 5; k++) {
+      const t = k / 5, g = j => slices[Math.max(0, Math.min(slices.length - 1, i + j))];
+      fine.push([0, 1, 2, 3].map(c => {
+        if (!c) return g(0)[0] + (g(1)[0] - g(0)[0]) * t;
+        const p0 = g(-1)[c], p1 = g(0)[c], p2 = g(1)[c], p3 = g(2)[c];
+        return p1 + .5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+      }));
+    }
+    // Finish on the last slice
+    fine.push(slices[slices.length - 1]);
+    for (const [f, w, y0, y1] of fine) {
+      const row = [];
+      for (let i = 0; i < N; i++) {
+        const a = i / N * 6.2832, c = Math.cos(a), s = Math.sin(a), e = v => Math.sign(v) * Math.pow(Math.abs(v), .45);
+        row.push([e(c) * w * (1 - tuck * Math.max(0, e(s) * .5 + .5)), (y0 + y1) / 2 + e(s) * (y1 - y0) / 2, -f]);
+      }
+      rows.push(row);
+    }
+    const norms = rows.map(r => r.map(() => [0, 0, 0])), tris = [];
+    for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < N; j++) {
+      const k = (j + 1) % N;
+      tris.push([[i, j], [i + 1, j], [i + 1, k]], [[i, j], [i + 1, k], [i, k]]);
+    }
+    const P = ([i, j]) => rows[i][j], out = [];
+    for (const t of tris) {
+      const [a, b, c] = t.map(P), u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]);
+      let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      const mid = rows[t[0][0]].reduce((m, p) => m + p[1] / N, 0);
+      if (n[0] * a[0] + n[1] * (a[1] - mid) < 0) n = n.map(v => -v);
+      for (const [i, j] of t) n.forEach((v, q) => norms[i][j][q] += v);
+    }
+    for (const t of tris) for (const [i, j] of t) {
+      const n = norms[i][j], l = Math.hypot(...n) || 1;
+      out.push(...rows[i][j], n[0] / l, n[1] / l, n[2] / l);
+    }
+    for (const [r, nz] of [[rows[0], 1], [rows[rows.length - 1], -1]]) {
+      const my = r.reduce((m, p) => m + p[1] / N, 0);
+      for (let j = 0; j < N; j++) out.push(0, my, r[0][2], 0, 0, nz, ...r[j], 0, 0, nz, ...r[(j + 1) % N], 0, 0, nz);
+    }
+    return mesh(out);
+  }
+  const body = skin([[-2.26, .82, .4, .88], [-2.16, .92, .3, .97], [-1.7, .97, .22, 1], [-1, .96, .2, .97], [0, .92, .2, .92], [.9, .95, .2, .86], [1.6, .94, .22, .76], [2.1, .84, .26, .62], [2.26, .68, .32, .52]], .1);
+  const cabin = skin([[-1.85, .62, .84, .93], [-1.45, .68, .84, 1.1], [-.9, .72, .84, 1.3], [-.2, .73, .84, 1.38], [.4, .71, .84, 1.31], [1.25, .66, .75, .84]], .26);
+
+  // --- Drawing one thing ---
+  function put(m, mat, pos, scl, col = [0, 0, 0], yaw = 0, spin = 0) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.b);
+    gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
+    gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12);
+    gl.uniform1i(U.uMat, mat); gl.uniform3fv(U.uPos, pos); gl.uniform3fv(U.uScl, scl); gl.uniform3fv(U.uCol, col);
+    gl.uniform1f(U.uYaw, yaw); gl.uniform1f(U.uSpin, spin);
+    gl.drawArrays(gl.TRIANGLES, 0, m.n);
+  }
+  function drawCar(car, d, t) {
+    const y = Math.sin(t * 23 + car.x) * .004, yaw = car.yaw || 0, one = [1, 1, 1];
+    const at = (x, h, f) => [car.x + x * Math.cos(yaw) - f * Math.sin(yaw), h + y, -d - f * Math.cos(yaw) - x * Math.sin(yaw)];
+    const part = (m, mat, x, h, f, s, col, spin) => put(m, mat, at(x, h, f), s, col, yaw, spin);
+    const black = [.02, .02, .023], red = car.brake > 0 ? [3.5, .1, .05] : [1.25, .025, .015];
+    part(body, 1, 0, 0, 0, one, car.color);
+    part(cabin, 2, 0, 0, 0, one, car.color);
+    for (const s of [-1, 1]) {
+      for (const f of [-1.38, 1.38]) {
+        part(wheel, 5, s * .84, .36, f, [.27, .4, .4], [.004, .004, .005]);
+        part(wheel, 5, s * .85, .34, f, [.27, .34, .34], black, -car.z / .34);
+        part(rim, 5, s * .853, .34, f, [.272, .23, .23], [.35, .36, .38], -car.z / .34);
+      }
+      part(box, 3, s * .56, .76, -2.25, [.46, .045, .06], red);
+      part(box, 3, s * .74, .69, -2.24, [.1, .1, .06], red);
+      part(box, 5, s * .55, 1.06, -2.02, [.04, .18, .16], black);
+      part(box, 5, s * .99, .97, .55, [.2, .11, .15], car.color);
+      part(box, 5, s * .5, .335, -2.25, [.2, .075, .12], [.3, .3, .31]);
+      part(box, 5, s * .24, .3, -2.23, [.025, .15, .2], black);
+      part(box, 3, s * .62, .62, 2.12, [.3, .06, .1], [2.5, 2.4, 2.1]);
+    }
+    part(box, 5, 0, .35, -2.2, [1.5, .17, .14], black);
+    part(box, 5, 0, .72, -2.245, [.62, .035, .05], black);
+    part(box, 5, 0, .55, -2.265, [.46, .11, .02], [.55, .55, .5]);
+    part(box, 5, 0, 1.16, -2.06, [1.72, .035, .3], car.color);
+  }
+
+  const cell = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+
+  // --- Drawing one camera view. r = rectangle on screen, me = car to follow ---
+  function drawView(r, me, t, still, orbit = 0) {
+    const k = canvas.width / innerWidth, car = cars[me];
+    const X = r.left * k, Y = canvas.height - r.bottom * k, w = r.width * k, h = r.height * k;
+    if (w < 2 || h < 2) return;
+    gl.viewport(X, Y, w, h); gl.scissor(X, Y, w, h);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    const shake = still ? 0 : car.boost * .012;
+    const back = still ? 6 : 6.6 + car.boost * 1.2, camZ = car.z - back;
+    let cam = [car.x * .8 + Math.sin(t * 41) * shake, 2.05 + Math.cos(t * 37) * shake, 0], aim = [cam[0], cam[1] - .1, -1];
+    if (orbit) {                                    // swing round the car for the menu and the winner
+      const o = orbit * (car.x < 0 ? -1 : 1), e = Math.min(1, Math.abs(orbit) * 2), mix = (a, b) => a + (b - a) * e;
+      cam = [mix(cam[0], car.x + Math.sin(o) * 5.3), mix(cam[1], 1.35), mix(0, Math.cos(o) * 5.3 - back)];
+      aim = [mix(cam[0], car.x), mix(cam[1] - .1, .75), mix(cam[2] - 1, -back)];
+    }
+    const aspect = w / h, tanV = Math.max(.46, .36 / aspect) * (1 + Math.min(1.3, car.boost) * .12), f = 1 / tanV;
+    const near = .3, far = 1200, A = -(far + near) / (far - near), B = -2 * far * near / (far - near), fx = f / aspect;
+    const wide = innerWidth >= 900, yOff = still && !wide ? .5 : 0, xOff = still && wide ? .42 : 0;
+    // Camera matrix from where it stands (cam) and what it looks at (aim)
+    const unit = v => { const l = Math.hypot(...v); return v.map(a => a / l); };
+    const F = unit(aim.map((a, i) => a - cam[i])), R = unit([-F[2], 0, F[0]]);
+    const up = [R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0]];
+    const dot = v => v[0] * cam[0] + v[1] * cam[1] + v[2] * cam[2];
+    const m = [];
+    for (let i = 0; i < 4; i++) {
+      const vx = i < 3 ? R[i] : -dot(R), vy = i < 3 ? up[i] : -dot(up), vw = i < 3 ? F[i] : -dot(F);
+      m.push(fx * vx + xOff * vw, f * vy + yOff * vw, -A * vw + (i === 3 ? B : 0), vw);
+    }
+    gl.uniformMatrix4fv(U.uVP, false, m);
+    gl.uniform3f(U.uCam, ...cam);
+    gl.uniform1f(U.uWet, raining ? 1.5 : 1);
+    gl.uniform1f(U.uFlip, 1);
+    gl.uniform1f(U.uZ, ((camZ % 480) + 480) % 480);
+    const bend = [Math.sin(camZ / 420) * .00042 + Math.sin(camZ / 170) * .0002, Math.sin(camZ / 300) * .00008];
+    const d = cars.map(q => q.z - camZ);
+    gl.uniform3f(U.uCarA, cars[0].x, d[0], cars[0].brake > 0 ? 3 : 1);
+    gl.uniform3f(U.uCarB, cars[1].x, d[1], cars[1].brake > 0 ? 3 : 1);
+    gl.uniform2f(U.uBend, 0, 0);
+    gl.depthMask(false);
+    put(box, 8, cam, [900, 900, 900]);
+    gl.depthMask(true);
+    gl.uniform2fv(U.uBend, bend);
+    // Mirrored cars first, then the wet road over them, gives reflections
+    gl.uniform1f(U.uFlip, -1);
+    for (let i = 0; i < 2; i++) if (d[i] > -4 && d[i] < 60) drawCar(cars[i], d[i], t);
+    gl.uniform1f(U.uFlip, 1);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    put(ground, 0, [0, 0, 0], [1, 1, 1]);
+    gl.disable(gl.BLEND);
+    put(rail, 5, [6.9, 0, 0], [1, 1, 1], [.2, .2, .21]);
+    put(rail, 5, [-6.9, 0, 0], [-1, 1, 1], [.2, .2, .21]);
+    // Buildings
+    for (let i = Math.floor(camZ / 24) - 1; i < camZ / 24 + 14; i++) for (const side of [-1, 1]) {
+      const a = cell(i * 2 + side), b = cell(i * 3.7 + side * 9), tall = 12 + a * a * 58, wide = 13 + b * 9;
+      gl.uniform1f(U.uSeed, a);
+      put(box, 4, [side * (17 + b * 12 + wide / 2), tall / 2, camZ - i * 24], [wide, tall, 14 + a * 8]);
+    }
+    // Street lamps
+    const heads = [];
+    for (let i = Math.floor(camZ / 40); i < camZ / 40 + 7; i++) for (const side of [-1, 1]) {
+      const z = camZ - (i * 40 + 20);
+      put(box, 5, [side * 7.6, 3.8, z], [.13, 7.6, .13], [.09, .09, .1]);
+      put(box, 5, [side * 6.6, 7.55, z], [2.1, .09, .1], [.09, .09, .1]);
+      put(box, 3, [side * 5.8, 7.48, z], [.75, .07, .24], [3, 1.9, .95]);
+      heads.push([side * 5.8, 7.4, z + .3]);
+    }
+    if (finishZ !== null) {
+      const z = camZ - finishZ;
+      for (const side of [-1, 1]) put(box, 5, [side * 6.4, 3.2, z], [.35, 6.4, .35], [.3, .3, .32]);
+      put(box, 6, [0, 5.9, z], [12.8, 1.1, .3]);
+      put(box, 6, [0, .012, z], [10, .02, 1.2]);
+    }
+    for (let i = 0; i < 2; i++) if (d[i] > -4 && d[i] < 300) drawCar(cars[i], d[i], t);
+    // Soft glow round the lights
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
+    for (const p of heads) put(quad, 7, p, [4.2, 4.2, 1], [.5, .28, .11]);
+    cars.forEach((q, i) => {
+      if (d[i] < 3 || d[i] > 200) return;
+      const g = q.brake > 0 ? .9 : .32;
+      for (const side of [-1, 1]) put(quad, 7, [q.x + side * .62, .76, -d[i] + 2.4], [1.5, 1, 1], [g, g * .05, g * .03]);
+      if (q.boost > .1) for (const side of [-1, 1]) put(quad, 7, [q.x + side * .5, .34, -d[i] + 2.5], [.8, .6, 1], [.25 * q.boost, .4 * q.boost, q.boost]);
+    });
+    for (const q of smoke) {
+      const z = camZ - q.z, a = q.life * q.life * .085, size = 2.6 - q.life * 1.9;
+      if (z < -.6 && z > -90) put(quad, 7, [q.x, q.y, z], [size, size, 1], [a, a * .9, a * .95]);
+    }
+    if (raining) for (const y of [0, 10]) for (const z of [0, -24])
+      put(rain, 9, [car.x * .5, y - t * 13 % 10, camZ % 24 + z], [1, 1, 1], [.085, .085, .1]);
+    if (!still && car.boost > .05) for (const z of [0, -40])
+      put(lines, 9, [car.x * .5, 0, camZ % 40 + z], [1, 1, 1], [.16, .12, .09].map(v => v * car.boost));
+    gl.disable(gl.BLEND); gl.depthMask(true);
+  }
+
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.SCISSOR_TEST);
+  drawScene = (views, t) => {
+    const k = Math.min(1.6, devicePixelRatio || 1, Math.sqrt(2.4e6 / (innerWidth * innerHeight))) * quality, w = Math.round(innerWidth * k), h = Math.round(innerHeight * k);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    for (const v of views) drawView(v.rect, v.me, t, v.still, v.orbit);
+  };
+}
+</script>
+
+<!-- ========== JavaScript part 3: the game ========== -->
+<script>
+const OP_NAMES = { mul: "Multiplication", div: "Division", sub: "Subtraction", add: "Addition" };
+const STEP = 40;     // metres the car drives for each correct answer
+let stds = [1, 1], ops = [], own = false, picking = 0, raceLength = 10, wins = [0, 0], running = false, raceId = 0, used = new Set(), screen = "home";
+
+// ----- Screens -----
+function show(id) {
+  screen = id;
+  if (id === "stdScreen") { picking = 0; stdTitle(); }
+  for (const s of ["home", "stdScreen", "opScreen", "race", "result"]) $(s).classList.toggle("hidden", s !== id);
+}
+const ordinal = n => n + (["", "st", "nd", "rd"][n] || "th");
+const nameOf = i => $("name" + i).value.trim() || "Player " + (i + 1);
+const stdText = () => stds[0] === stds[1] ? ordinal(stds[0]) + " std" : ordinal(stds[0]) + " v " + ordinal(stds[1]) + " std";
+function stdTitle() { $("stdTitle").textContent = own ? nameOf(picking) + ": which std are you in?" : "Which std are you in?"; }
+for (let i = 1; i <= 10; i++) {
+  const b = document.createElement("button");
+  b.textContent = ordinal(i) + " std";
+  b.onclick = () => {
+    if (own) stds[picking] = i; else stds = [i, i];
+    if (own && !picking) { picking = 1; return stdTitle(); }
+    $("opTitle").textContent = stdText() + ": choose one or more";
+    show("opScreen");
+  };
+  $("stdList").append(b);
+}
+const ownBtn = document.createElement("button");
+ownBtn.textContent = "Each player picks their own std";
+ownBtn.className = "wide"; ownBtn.setAttribute("aria-pressed", "false");
+ownBtn.onclick = () => { own = !own; picking = 0; ownBtn.setAttribute("aria-pressed", own); stdTitle(); };
+$("stdList").append(ownBtn);
+for (const [label, n] of Object.entries(LENGTHS)) {
+  const b = document.createElement("button");
+  b.textContent = `${label} (${n})`; b.setAttribute("aria-pressed", n === raceLength);
+  b.onclick = () => { raceLength = n; for (const o of $("lengths").children) o.setAttribute("aria-pressed", o === b); };
+  $("lengths").append(b);
+}
+// Names are remembered on this device when the browser allows it
+for (const i of [0, 1]) {
+  const box = $("name" + i);
+  box.placeholder = "Player " + (i + 1);
+  try { box.value = localStorage.getItem("racer" + i) || ""; } catch (e) {}
+  box.oninput = () => { wins = [0, 0]; try { localStorage.setItem("racer" + i, box.value); } catch (e) {} };
+}
+document.querySelectorAll("[data-op]").forEach(b => b.onclick = () => {
+  const kind = b.dataset.op;                      // tap to select, tap again to remove
+  ops = ops.includes(kind) ? ops.filter(o => o !== kind) : [...ops, kind];
+  b.setAttribute("aria-pressed", ops.includes(kind));
+  $("goBtn").disabled = !ops.length;
+  $("goBtn").textContent = ops.length ? "Start race" : "Choose at least one";
+});
+$("goBtn").onclick = startRace;
+$("startBtn").onclick = $("backStd").onclick = () => show("stdScreen");
+$("changeBtn").onclick = () => { resetCars(); show("stdScreen"); };
+$("backHome").onclick = () => show("home");
+$("againBtn").onclick = startRace;
+$("exitBtn").onclick = () => { raceId++; running = false; $("count").classList.add("hidden"); resetCars(); show("stdScreen"); };
+
+// ----- Sound: made by code, no sound files needed -----
+let audio = null, engine = null, rainGain = null, hiss = null, soundOn = true;
+function startSound() {
+  if (audio) return audio.resume();
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    const filter = audio.createBiquadFilter(), gain = audio.createGain();
+    filter.type = "lowpass"; filter.frequency.value = 260; gain.gain.value = 0;
+    engine = { gain, filter, osc: [1, 1.51, .5].map(m => {
+      const o = audio.createOscillator(); o.type = "sawtooth"; o.frequency.value = 55 * m; o.connect(filter); o.start(); return { o, m };
+    }) };
+    filter.connect(gain); gain.connect(audio.destination);
+    hiss = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+    const data = hiss.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    rainGain = noise("lowpass", 1400, true).gain; rainGain.value = 0;
+  } catch (e) { audio = null; }
+}
+function noise(type, freq, forever) {             // rain and turbo rush
+  const n = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = hiss; n.loop = true; f.type = type; f.frequency.value = freq;
+  n.connect(f); f.connect(g); g.connect(audio.destination); n.start();
+  if (!forever) n.stop(audio.currentTime + 1.4);
+  return { gain: g.gain, freq: f.frequency };
+}
+function rush(size) {
+  if (!audio || !hiss || !soundOn) return;
+  const n = noise("bandpass", 400), now = audio.currentTime;
+  n.gain.setValueAtTime(.001, now); n.gain.exponentialRampToValueAtTime(.16 * size, now + .2); n.gain.exponentialRampToValueAtTime(.001, now + 1.3);
+  n.freq.exponentialRampToValueAtTime(2200, now + .4); n.freq.exponentialRampToValueAtTime(300, now + 1.3);
+}
+function beep(from, to, time) {
+  if (!audio || !soundOn) return;
+  const o = audio.createOscillator(), g = audio.createGain(), n = audio.currentTime;
+  o.type = "triangle"; o.frequency.setValueAtTime(from, n); o.frequency.exponentialRampToValueAtTime(to, n + time);
+  g.gain.setValueAtTime(.13, n); g.gain.exponentialRampToValueAtTime(.001, n + time);
+  o.connect(g); g.connect(audio.destination); o.start(); o.stop(n + time);
+}
+$("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = soundOn ? "Sound on" : "Sound off"; };
+
+// Full screen button, hidden where the browser does not support it
+const root = document.documentElement, goFull = root.requestFullscreen || root.webkitRequestFullscreen;
+document.querySelectorAll(".full").forEach(b => {
+  if (!goFull) return b.classList.add("hidden");
+  b.onclick = () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const done = goFull.call(root); if (done && done.catch) done.catch(() => {}); }
+    b.blur();
+  };
+});
+
+// ----- Build the two players -----
+const players = [0, 1].map(i => {
+  const pane = document.createElement("section"), pad = document.createElement("div"), wrap = document.createElement("div");
+  pane.className = "pane p" + (i + 1); wrap.className = "p" + (i + 1); pad.className = "pad";
+  pane.innerHTML = `
+    <div class="question">
+      <div class="head"><span class="name"></span><span class="streak">${"<i></i>".repeat(TURBO_EVERY)}</span><span class="score"></span></div>
+      <div class="sum"></div><div class="typed"></div>
+    </div>
+    <div class="msg" aria-live="polite"><span></span></div>
+    <div class="foot"><div class="speed"><b></b> <small>km/h</small><span class="place"></span></div>
+      <div class="track"><i class="dot a"></i><i class="dot b"></i></div></div>`;
+  wrap.append(pad); $("panes").append(pane); $("pads").append(wrap);
+  const f = c => pane.querySelector(c);
+  return { id: i, pane, pad, car: cars[i], sum: f(".sum"), typed: f(".typed"), score: f(".score"), name: f(".name"), place: f(".place"), pips: [...pane.querySelectorAll(".streak i")], msg: f(".msg span"), speed: f(".speed b"), text: "" };
+});
+
+// Number pad for each player
+for (const p of players) {
+  p.pad.append(...["7", "8", "9", "4", "5", "6", "1", "2", "3", "del", "0", "go"].map(key => {
+    const b = document.createElement("button");
+    b.textContent = { del: "⌫", go: "Go" }[key] || key;
+    if (key === "del") b.setAttribute("aria-label", "Delete");
+    if (key === "go") b.className = "go";
+    b.tabIndex = -1;
+    b.addEventListener("pointerdown", e => { e.preventDefault(); press(p, key); });  // both can tap together
+    b.addEventListener("click", e => { if (e.detail === 0) press(p, key); });
+    return b;
+  }));
+}
+
+// ----- Typing -----
+function press(p, key) {
+  if (!running || p.locked) return;
+  if (key === "go") return check(p);
+  p.msg.textContent = "";
+  if (key === "del") p.text = p.text.slice(0, -1);
+  else if (p.text.length < 9) p.text += key;
+  p.typed.textContent = p.text;
+}
+// Player 1 uses the main keyboard, Player 2 uses the number pad on the right
+const KEYS1 = { Backspace: "del", Space: "go" };
+const KEYS2 = { Delete: "del", NumpadEnter: "go", Enter: "go" };
+for (let i = 0; i < 10; i++) { KEYS1["Digit" + i] = "" + i; KEYS2["Numpad" + i] = "" + i; }
+document.addEventListener("keydown", e => {
+  if (!running || e.ctrlKey || e.metaKey || e.altKey) return;
+  const who = KEYS1[e.code] ? 0 : KEYS2[e.code] ? 1 : -1;
+  if (who < 0) return;
+  e.preventDefault();
+  if (!e.repeat) press(players[who], who ? KEYS2[e.code] : KEYS1[e.code]);
+});
+
+// ----- The race -----
+function resetCars() {
+  smoke = []; raining = false;
+  finishZ = null;
+  cars.forEach(c => { c.z = 0; c.gain = 0; c.want = 0; c.boost = 0; c.brake = 0; c.speed = 0; });
+}
+function scores() {
+  for (const p of players) {
+    const other = players[1 - p.id], lit = p.streak % TURBO_EVERY || (p.streak ? TURBO_EVERY : 0);
+    p.score.textContent = p.points + " pts";
+    p.place.textContent = p.points === other.points ? "Level" : p.points > other.points ? "1st" : "2nd";
+    p.pips.forEach((d, i) => d.classList.toggle("on", i < lit));
+    p.pane.querySelectorAll(".dot").forEach((d, i) => d.style.left = Math.min(100, players[i].points / (raceLength * POINTS) * 100) + "%");
+  }
+}
+function fresh(p) { p.correct = p.wrong = p.points = p.streak = p.time = p.won = 0; p.winning = false; p.missed = []; }
+function startRace() {
+  const id = ++raceId;
+  used = new Set(); running = false;
+  document.activeElement && document.activeElement.blur();
+  startSound(); resetCars();
+  raining = Math.random() < .5;                   // some races are wet
+  finishZ = raceLength * STEP;                   // the finish gate stands at the end of the road
+  $("info").textContent = stdText() + ", " + (ops.length === 4 ? "All four" : ops.map(o => OP_NAMES[o]).join(", "));
+  for (const p of players) {
+    fresh(p); p.q = null; p.name.textContent = nameOf(p.id); p.locked = true; p.text = "";
+    p.typed.className = "typed"; p.typed.textContent = ""; p.msg.textContent = ""; p.sum.textContent = "Get ready";
+  }
+  scores(); show("race");
+  let n = 0;
+  const lights = [...document.querySelectorAll(".lights i")];
+  lights.forEach(l => l.className = "");
+  $("count").classList.remove("hidden");
+  (function tick() {
+    if (id !== raceId) return;
+    if (n < 3) { setTimeout(() => { if (id !== raceId) return; lights[n++].className = "red"; beep(330, 320, .2); tick(); }, 800); return; }
+    setTimeout(() => { if (id === raceId) go(); }, 700 + Math.random() * 600);
+  })();
+  function go() {
+    lights.forEach(l => l.className = "green");
+    beep(660, 640, .5);
+    setTimeout(() => { if (id === raceId) $("count").classList.add("hidden"); }, 600);
+    running = true;
+    players.forEach(newSum);
+  }
+}
+function newSum(p) {
+  const other = players[1 - p.id].q;
+  let q, tries = 0;
+  // Never the same sum as the other player, and avoid repeats
+  do { q = sumFor(stds[p.id], pick(ops)); tries++; }
+  while ((other && other.text === q.text) || (p.q && p.q.text === q.text) || (used.has(q.text) && tries < 60));
+  used.add(q.text);
+  p.q = q; p.asked = performance.now(); p.text = ""; p.locked = false;
+  p.sum.textContent = q.text;
+  p.typed.className = "typed"; p.typed.textContent = ""; p.msg.textContent = "";
+}
+function check(p) {
+  if (!p.text) return;
+  const id = raceId;
+  p.locked = true;
+  p.time += performance.now() - p.asked;
+  if (Number(p.text) === p.q.answer) {
+    p.correct++; p.streak++;
+    const turbo = p.streak % TURBO_EVERY === 0, won = POINTS + (turbo ? TURBO_BONUS : 0);
+    p.points += won;
+    p.typed.className = "typed good"; p.msg.textContent = (turbo ? "Turbo! +" : "+") + won;
+    p.car.want = p.points / POINTS * STEP; p.car.boost = turbo ? 1.7 : 1;
+    beep(420, turbo ? 1500 : 1050, .3); rush(turbo ? 1.6 : .8); scores();
+    if (p.points >= raceLength * POINTS) {
+      running = false;
+      for (const q of players) q.locked = true;
+      p.car.want += 25;                           // drive on through the gate
+      p.winning = true;
+      return;
+    }
+    setTimeout(() => { if (running && id === raceId) newSum(p); }, 450);
+  } else {
+    p.wrong++; p.streak = 0; p.missed.push(p.q); scores();
+    try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}
+    p.typed.className = "typed bad"; p.msg.textContent = "Answer: " + p.q.answer;
+    p.car.brake = 1;
+    beep(170, 80, .4);
+    setTimeout(() => { if (running && id === raceId) newSum(p); }, WRONG_WAIT);
+  }
+}
+function finish(p) {
+  p.winning = false; p.won = performance.now(); wins[p.id]++;
+  const id = raceId;
+  p.msg.textContent = "Winner!";
+  beep(520, 1300, .7);
+  setTimeout(() => {
+    if (id !== raceId) return;
+    $("winner").textContent = nameOf(p.id) + " wins";
+    $("tally").textContent = `Race wins: ${nameOf(0)} ${wins[0]}, ${nameOf(1)} ${wins[1]}`;
+    $("rows").replaceChildren(...players.map(q => {
+      const tr = document.createElement("tr"), tries = q.correct + q.wrong;
+      for (const v of [nameOf(q.id), q.points, q.correct, q.wrong, tries ? (q.time / tries / 1000).toFixed(1) + " s" : "-"]) tr.insertCell().textContent = v;
+      return tr;
+    }));
+    const missed = players.flatMap(q => q.missed.map(m => ({ who: nameOf(q.id), m })));
+    $("reviewBox").classList.toggle("hidden", !missed.length);
+    $("review").replaceChildren(...missed.map(({ who, m }) => {
+      const li = document.createElement("li"), b = document.createElement("b");
+      b.textContent = m.answer; li.append(`${who}: ${m.text} = `, b); return li;
+    }));
+    show("result");
+  }, 2600);
+}
+
+// ----- Runs every frame -----
+let last = performance.now(), before0 = last, checked = last, slow = 16;
+function loop(now) {
+  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)), t = now / 1000;
+  last = now;
+  // Cars stand still until a correct answer gives them more road to drive
+  for (const c of cars) {
+    const before = c.gain;
+    c.gain += (c.want - c.gain) * Math.min(1, dt * 1.8);
+    if (c.want - c.gain < .05) c.gain = c.want;
+    c.z = c.gain;
+    c.boost = Math.max(0, c.boost - dt * .6);
+    c.brake = Math.max(0, c.brake - dt);
+    c.speed += ((dt ? (c.gain - before) / dt : 0) - c.speed) * Math.min(1, dt * 8);
+  }
+  // Tyre smoke when a car launches
+  for (const c of cars) if (c.boost > .55 && smoke.length < 70 && Math.random() < dt * 45)
+    smoke.push({ x: c.x + (Math.random() < .5 ? -.85 : .85), y: .3, z: c.z - 1.7, life: 1 });
+  for (const q of smoke) { q.life -= dt * .9; q.y += dt * .5; }
+  smoke = smoke.filter(q => q.life > 0);
+  // Slow phone? Lower the picture sharpness a little so it stays smooth
+  slow = slow * .97 + (now - before0) * .03; before0 = now;
+  if (slow > 30 && quality > .5 && now - checked > 1500) { quality -= .12; checked = now; }
+  for (const p of players) {
+    if (screen === "race") p.speed.textContent = Math.max(0, Math.round(p.car.speed * 3.6));
+    if (p.winning && p.car.z > finishZ) finish(p);
+  }
+  if (engine) {
+    const top = Math.max(cars[0].speed, cars[1].speed);
+    engine.gain.gain.value = soundOn && screen === "race" ? .035 : 0;
+    if (rainGain) rainGain.value = soundOn && raining && screen === "race" ? .03 : 0;
+    engine.osc.forEach(o => o.o.frequency.value = (38 + top * .9) * o.m);
+    engine.filter.frequency.value = 180 + top * 7;
+  }
+  if (screen === "race") drawScene(players.map(p => ({ rect: p.pane.getBoundingClientRect(), me: p.id, orbit: p.won ? Math.min(1, (now - p.won) / 2200) * .85 : 0 })), t);
+  else drawScene([{ rect: { left: 0, bottom: innerHeight, width: innerWidth, height: innerHeight }, me: screen === "result" && players[1].won ? 1 : 0, still: true, orbit: .72 + Math.sin(t * .25) * .13 }], t);
+  requestAnimationFrame(loop);
+}
+document.addEventListener("visibilitychange", () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); before0 = performance.now(); });
+players.forEach(fresh);
+resetCars();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maths Street Race by Shlok Barnwal – 2 Player Math Racing Game</title>
+  <meta name="description" content="Maths Street Race, made by Shlok Barnwal. Free 2 player maths racing game for 1st to 10th std: add, subtract, multiply, divide and race your friend.">
+
+<!-- ========== CSS: how the page looks ========== -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    overflow: hidden; background: #0b0f16; color: #f2f4f7;
+    font-family: Bahnschrift, "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; }
+  button {
+    font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 4px;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  /* Menus */
+  .screen {
+    position: fixed; inset: 0; overflow: auto; padding: 28px 24px;
+    display: flex; flex-direction: column;
+    background: linear-gradient(rgba(8, 11, 17, .35), rgba(8, 11, 17, .86) 60%);
+  }
+  .screen > div { width: 100%; max-width: 460px; margin: auto auto 0; padding-bottom: 3vh; }
+  h1 { margin: 0 0 10px; font-size: clamp(46px, 14vw, 76px); line-height: .95; }
+  h2 { margin: 0 0 18px; font-size: 32px; }
+  p { margin: 0 0 22px; font-size: 18px; line-height: 1.45; }
+  .main { width: 100%; padding: 16px; background: #ff9d3c; color: #14100a; font-size: 23px; font-weight: bold; }
+  .plain { padding: 14px 4px; margin-top: 6px; background: none; font-size: 17px; text-decoration: underline; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choices button { padding: 15px 14px; text-align: left; font-size: 20px; background: rgba(28, 35, 47, .92); }
+  .choices button:hover { background: #ff9d3c; color: #14100a; }
+  .wide { grid-column: 1 / -1; }
+  .choices [aria-pressed] { display: flex; align-items: center; gap: 10px; }
+  .choices [aria-pressed]::before { content: ""; flex: none; width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 3px; }
+  .choices [aria-pressed]:hover { background: rgba(28, 35, 47, .92); color: inherit; }
+  .choices [aria-pressed="true"], .choices [aria-pressed="true"]:hover { background: #ff9d3c; color: #14100a; }
+  .choices [aria-pressed="true"]::before { content: "✓"; font-size: 17px; line-height: 17px; text-align: center; font-weight: bold; }
+  #goBtn { margin-top: 14px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .fields label { font-size: 15px; }
+  .fields input { width: 100%; margin-top: 4px; padding: 12px; border: 0; border-radius: 4px; background: rgba(28, 35, 47, .92); color: inherit; font: inherit; font-size: 19px; border-left: 5px solid var(--c); }
+  h3 { margin: 18px 0 8px; font-size: 18px; }
+  .lengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .lengths button { padding: 12px 4px; font-size: 18px; background: rgba(28, 35, 47, .92); }
+  .lengths [aria-pressed="true"] { background: #f2f4f7; color: #10151d; }
+  #review { margin: 0 0 18px; padding: 0; list-style: none; max-height: 24vh; overflow: auto; font-size: 18px; }
+  #review li { padding: 5px 0; } #review b { color: #6fe39a; }
+  .main:disabled { background: #3a4252; color: #c3c9d3; cursor: default; }
+  table { width: 100%; margin: 0 0 22px; border-collapse: collapse; font-size: 18px; }
+  th, td { padding: 9px 0; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, .25); }
+  th:first-child, td:first-child { text-align: left; }
+
+  /* Race */
+  #race { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: #0b0f16; font-size: 15px; }
+  #bar span { flex: 1; min-width: 0; }
+  #bar button { padding: 9px 13px; background: #232b38; }
+  #panes, #pads { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  #panes { flex: 1; min-height: 0; }
+  #pads { background: #0b0f16; }
+  .p1 { --c: #ff5a4d; } .p2 { --c: #6db7ff; }
+  .pane { position: relative; min-width: 0; overflow: hidden; border-top: 4px solid var(--c); }
+  .question { background: rgba(9, 13, 20, .84); padding: 7px 8px 9px; text-align: center; }
+  .head { display: flex; gap: 6px; align-items: center; justify-content: space-between; font-size: 15px; color: var(--c); font-weight: bold; }
+  .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .score { white-space: nowrap; }
+  .streak { display: flex; gap: 3px; margin-left: auto; }
+  .streak i { width: 11px; height: 7px; background: #3a4252; transform: skewX(-20deg); } .streak i.on { background: #ffd34d; }
+  .sum { min-height: 42px; display: flex; align-items: center; justify-content: center; font-size: clamp(19px, 5.4vw, 38px); font-weight: bold; line-height: 1.1; }
+  .typed {
+    height: 42px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden;
+    border-radius: 4px; background: #f2f4f7; color: #10151d; font-size: clamp(18px, 5vw, 28px); font-weight: bold;
+  }
+  .typed::after { content: ""; width: 2px; height: 24px; margin-left: 3px; background: #10151d; animation: blink 1s steps(2) infinite; }
+  .typed.good { background: #6fe39a; } .typed.bad { background: #ff8f85; }
+  .typed.good::after, .typed.bad::after { display: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .msg { min-height: 25px; margin-top: 6px; text-align: center; font-size: 17px; font-weight: bold; }
+  .msg span { padding: 3px 9px; border-radius: 4px; background: rgba(9, 13, 20, .84); }
+  .msg span:empty { display: none; }
+  .foot { position: absolute; left: 8px; right: 8px; bottom: 7px; text-shadow: 0 1px 4px #000; }
+  .speed { display: flex; align-items: baseline; gap: 5px; font-size: 26px; font-weight: bold; } .place { margin-left: auto; font-size: 22px; } .speed small { font-size: 13px; font-weight: normal; }
+  .track { position: relative; height: 6px; margin: 5px 5px 4px; background: rgba(255, 255, 255, .4); border-radius: 3px; }
+  .dot { position: absolute; top: -3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #0b0f16; transition: left .5s; }
+  .dot.a { background: #ff5a4d; } .dot.b { background: #6db7ff; }
+  .pad { width: 100%; max-width: 420px; margin: auto; padding: 5px; display: grid; gap: 4px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: clamp(34px, 6.4vh, 52px); }
+  .pad button { min-width: 0; padding: 0; background: #232b38; font-size: 21px; touch-action: none; }
+  .pad button:active { background: #465268; }
+  .pad .go { background: var(--c); color: #0b0f16; font-weight: bold; }
+  #help { display: none; padding: 2px 12px 8px; background: #0b0f16; font-size: 14px; text-align: center; }
+  @media (hover: hover) and (min-width: 700px) { #help { display: block; } }
+  #count { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .lights { display: flex; gap: 12px; padding: 14px 18px; background: #0a0c10; border-radius: 10px; box-shadow: 0 8px 40px #000; }
+  .lights i { width: 54px; height: 54px; border-radius: 50%; background: #23272e; box-shadow: inset 0 0 0 4px #15181d; }
+  .lights i.red { background: #ff2a1c; box-shadow: 0 0 34px #ff2a1c; } .lights i.green { background: #2cf07c; box-shadow: 0 0 34px #2cf07c; }
+  /* Big screens and TVs: --u grows with the screen, so everything keeps its proportions */
+  @media (min-width: 900px) {
+    :root { --u: min(1vw, 1.78vh); }
+    .screen { padding: calc(2 * var(--u)) 6vw; background: linear-gradient(90deg, rgba(8, 11, 17, .9) 25%, rgba(8, 11, 17, .1) 75%); }
+    .screen > div { max-width: calc(44 * var(--u)); margin: auto auto auto 0; padding: 0; }
+    h1 { font-size: calc(6.4 * var(--u)); } h2 { font-size: calc(3 * var(--u)); margin-bottom: calc(1.2 * var(--u)); }
+    h3 { font-size: calc(1.7 * var(--u)); margin: calc(1.2 * var(--u)) 0 calc(.6 * var(--u)); }
+    p, table, #review { font-size: calc(1.7 * var(--u)); margin-bottom: calc(1.4 * var(--u)); }
+    th, td { padding: calc(.7 * var(--u)) 0; }
+    .main { font-size: calc(2.2 * var(--u)); padding: calc(1.2 * var(--u)); }
+    .plain { font-size: calc(1.6 * var(--u)); padding: calc(1 * var(--u)) 0; }
+    .choices button { font-size: calc(1.9 * var(--u)); padding: calc(1.05 * var(--u)) calc(1.2 * var(--u)); }
+    .choices, .lengths, .fields { gap: calc(.7 * var(--u)); }
+    .choices [aria-pressed]::before { width: calc(1.9 * var(--u)); height: calc(1.9 * var(--u)); font-size: calc(1.6 * var(--u)) !important; line-height: calc(1.6 * var(--u)) !important; }
+    .lengths button { font-size: calc(1.7 * var(--u)); padding: calc(.9 * var(--u)) 0; }
+    .fields label { font-size: calc(1.4 * var(--u)); } .fields input { font-size: calc(1.9 * var(--u)); padding: calc(.9 * var(--u)); }
+    #bar { font-size: calc(1.3 * var(--u)); padding: calc(.5 * var(--u)) calc(1.2 * var(--u)); gap: calc(.7 * var(--u)); }
+    #bar button { padding: calc(.55 * var(--u)) calc(1.2 * var(--u)); }
+    #panes, #pads { gap: calc(.4 * var(--u)); }
+    .question { padding: calc(.5 * var(--u)) calc(1.4 * var(--u)) calc(.8 * var(--u)); }
+    .head { font-size: calc(1.7 * var(--u)); gap: calc(1 * var(--u)); }
+    .streak i { width: calc(1.9 * var(--u)); height: calc(.9 * var(--u)); }
+    .sum { font-size: calc(3.8 * var(--u)); min-height: calc(4.6 * var(--u)); }
+    .typed { font-size: calc(2.8 * var(--u)); height: calc(3.8 * var(--u)); } .typed::after { height: calc(2.6 * var(--u)); width: calc(.2 * var(--u)); }
+    .msg { font-size: calc(2 * var(--u)); margin-top: calc(.8 * var(--u)); }
+    .foot { left: calc(1.4 * var(--u)); right: calc(1.4 * var(--u)); bottom: calc(.9 * var(--u)); }
+    .speed { font-size: calc(2.7 * var(--u)); } .speed small { font-size: calc(1.3 * var(--u)); } .place { font-size: calc(2.5 * var(--u)); }
+    .track { height: calc(.5 * var(--u)); margin: calc(.5 * var(--u)) calc(.6 * var(--u)); }
+    .dot { width: calc(1.3 * var(--u)); height: calc(1.3 * var(--u)); top: calc(-.4 * var(--u)); margin-left: calc(-.65 * var(--u)); }
+    .pad { max-width: calc(42 * var(--u)); padding: calc(.5 * var(--u)); gap: calc(.4 * var(--u)); grid-auto-rows: calc(3.7 * var(--u)); }
+    .pad button { font-size: calc(2.3 * var(--u)); }
+    #help { display: block; font-size: calc(1.15 * var(--u)); padding: 0 0 calc(.6 * var(--u)); }
+    .lights { padding: calc(1.2 * var(--u)) calc(1.6 * var(--u)); gap: calc(1.2 * var(--u)); } .lights i { width: calc(6 * var(--u)); height: calc(6 * var(--u)); }
+  }
+  /* Narrow phones */
+  @media (max-width: 400px) {
+    #bar { font-size: 13px; gap: 5px; padding-left: 8px; } #bar button { padding: 9px 8px; } #bar .full { display: none; }
+    .choices button { font-size: 17px; padding: 13px 9px; } .choices [aria-pressed] { gap: 6px; } .lengths button { font-size: 15px; }
+    .screen { padding: 20px 16px; }
+  }
+  /* Phones held sideways: number pads go to the outer sides, cars in the middle */
+  @media (max-height: 500px) and (min-aspect-ratio: 4/3) {
+    #race:not(.hidden) { display: grid; grid-template-columns: 1fr 1.6fr 1.6fr 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 0 3px; }
+    #bar { grid-column: 1 / -1; padding: 3px 8px; font-size: 13px; } #bar button { padding: 6px 12px; }
+    #panes, #pads { display: contents; }
+    .pane { grid-row: 2; } .pane.p1 { grid-column: 2; } .pane.p2 { grid-column: 3; }
+    #pads > div { grid-row: 2; min-height: 0; } #pads > .p1 { grid-column: 1; } #pads > .p2 { grid-column: 4; }
+    .pad { height: 100%; grid-auto-rows: minmax(0, 1fr); max-width: none; padding: 4px; }
+    .question { padding: 3px 6px 5px; } .head { font-size: 13px; }
+    .sum { min-height: 30px; font-size: clamp(17px, 3.1vw, 27px); } .typed { height: 32px; font-size: 20px; } .typed::after { height: 20px; }
+    .msg { font-size: 15px; } .speed { font-size: 20px; } .place { font-size: 18px; }
+    #help { display: none; }
+    .screen { padding: 14px 24px; } .screen > div { max-width: 600px; }
+    h1 { font-size: 34px; } h2 { font-size: 23px; margin-bottom: 9px; } h3 { font-size: 15px; margin: 8px 0 5px; } p { font-size: 15px; margin-bottom: 9px; }
+    .main { padding: 10px; font-size: 18px; } .plain { padding: 8px 0; font-size: 15px; }
+    #stdList { grid-template-columns: repeat(5, 1fr); } .choices button { padding: 10px 8px; font-size: 16px; } .lengths button { padding: 8px; font-size: 15px; }
+    .fields { margin-bottom: 8px; } .fields input { padding: 8px; font-size: 16px; }
+    th, td { padding: 4px 0; } table { font-size: 15px; margin-bottom: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .typed::after { animation: none; } }
+</style>
+</head>
+
+<!-- ========== HTML: what is on the page ========== -->
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+
+<div id="home" class="screen"><div>
+  <h1>Maths Street Race</h1>
+  <p>Type the right answer to drive. Get 3 in a row for a turbo. First across the line wins.</p>
+  <div class="fields">
+    <label class="p1">Player 1 name<input id="name0" maxlength="12" autocomplete="off"></label>
+    <label class="p2">Player 2 name<input id="name1" maxlength="12" autocomplete="off"></label>
+  </div>
+  <button class="main" id="startBtn">Start</button>
+  <button class="plain full">Full screen</button>
+    <p>Made by Shlok Barnwal</p>
+</div></div>
+
+<div id="stdScreen" class="screen hidden"><div>
+  <h2 id="stdTitle"></h2>
+  <div class="choices" id="stdList"></div>
+  <button class="plain" id="backHome">Back</button>
+</div></div>
+
+<div id="opScreen" class="screen hidden"><div>
+  <h2 id="opTitle"></h2>
+  <div class="choices">
+    <button data-op="mul" aria-pressed="false">Multiplication</button>
+    <button data-op="div" aria-pressed="false">Division</button>
+    <button data-op="sub" aria-pressed="false">Subtraction</button>
+    <button data-op="add" aria-pressed="false">Addition</button>
+  </div>
+  <h3>Race length</h3>
+  <div class="lengths" id="lengths"></div>
+  <button class="main" id="goBtn" disabled>Choose at least one</button>
+  <button class="plain" id="backStd">Back</button>
+</div></div>
+
+<div id="race" class="hidden">
+  <div id="bar"><span id="info"></span><button class="full">Full screen</button><button id="soundBtn">Sound on</button><button id="exitBtn">Exit</button></div>
+  <div id="panes"></div>
+  <div id="pads"></div>
+  <div id="help">Keyboard: Player 1 uses the number row, Backspace and Space for Go. Player 2 uses the number pad, Delete and Enter for Go.</div>
+</div>
+<div id="count" class="hidden"><div class="lights"><i></i><i></i><i></i></div></div>
+
+<div id="result" class="screen hidden"><div>
+  <h1 id="winner"></h1>
+  <p id="tally"></p>
+  <table><thead><tr><th>Driver</th><th>Points</th><th>Right</th><th>Wrong</th><th>Avg time</th></tr></thead><tbody id="rows"></tbody></table>
+  <div id="reviewBox"><h3>Sums to practise</h3><ul id="review"></ul></div>
+  <button class="main" id="againBtn">Race again</button>
+  <button class="plain" id="changeBtn">Change std or sums</button>
+</div></div>
+
+<!-- ========== JavaScript part 1: the maths ========== -->
+<script>
+// ----- Settings: change these numbers to change the game! -----
+const LENGTHS     = { Short: 5, Normal: 10, Long: 15 };  // correct answers to reach the finish
+const POINTS      = 10;    // points for each correct answer
+const TURBO_EVERY = 3;     // right answers in a row for a turbo
+const TURBO_BONUS = 5;     // extra points (and extra distance) from a turbo
+const WRONG_WAIT  = 2200;  // wait after a wrong answer (1000 = 1 second)
+
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = list => list[rand(0, list.length - 1)];
+
+// Number sizes for 1st to 10th std: [first from, first to, second from, second to]
+// Whole numbers only. Change these to make a std easier or harder.
+const LEVELS = {
+  add: [[1, 9, 1, 9], [10, 50, 1, 9], [11, 89, 11, 89], [100, 899, 11, 99], [100, 899, 100, 899],
+        [1000, 4999, 100, 999], [1000, 9999, 1000, 9999], [10000, 49999, 1000, 9999], [10000, 99999, 10000, 99999], [100000, 499999, 10000, 99999]],
+  // Subtraction: [answer from, answer to, number taken away from, to]
+  sub: [[1, 9, 1, 9], [2, 41, 2, 9], [11, 50, 11, 49], [50, 800, 11, 99], [100, 500, 100, 499],
+        [500, 4999, 100, 999], [1000, 5000, 1000, 4999], [5000, 49999, 1000, 9999], [10000, 50000, 10000, 49999], [100000, 499999, 10000, 99999]],
+  mul: [[1, 5, 1, 5], [2, 5, 1, 10], [2, 10, 2, 10], [11, 60, 3, 9], [11, 40, 11, 25],
+        [12, 60, 12, 40], [21, 99, 12, 60], [101, 399, 6, 19], [101, 500, 12, 50], [201, 999, 21, 99]],
+  // Division: [answer from, answer to, divide by from, to], so it always divides exactly
+  div: [[1, 5, 1, 5], [1, 10, 2, 5], [2, 10, 2, 10], [11, 30, 3, 9], [11, 60, 5, 15],
+        [21, 99, 6, 20], [50, 200, 6, 25], [100, 400, 11, 30], [100, 600, 12, 50], [200, 999, 15, 99]]
+};
+
+// Makes one sum and its answer for a std and an operation
+function sumFor(s, kind) {
+  const r = LEVELS[kind][s - 1], a = rand(r[0], r[1]), b = rand(r[2], r[3]);
+  if (kind === "add") return { text: `${a} + ${b}`, answer: a + b };
+  if (kind === "sub") return { text: `${a + b} − ${b}`, answer: a };
+  if (kind === "mul") return { text: `${a} × ${b}`, answer: a * b };
+  return { text: `${a * b} ÷ ${b}`, answer: a };
+}
+</script>
+
+<!-- ========== JavaScript part 2: the 3D graphics ========== -->
+<script>
+const canvas = $("view");
+const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+// What the 3D scene needs to know about the cars
+const cars = [
+  { x: -1.9, z: 0, speed: 33, boost: 0, brake: 0, color: [.55, .025, .02] },
+  { x: 1.9, z: 0, speed: 33, boost: 0, brake: 0, color: [.05, .16, .34] }
+];
+let finishZ = null, raining = false, quality = 1, smoke = [], drawScene = () => {};
+
+if (gl) {
+  const VERT = `
+    attribute vec3 aP, aN;
+    uniform mat4 uVP; uniform vec3 uPos, uScl; uniform float uYaw, uSpin; uniform vec2 uBend; uniform float uFlip;
+    varying vec3 vW, vN, vL;
+    vec3 turn(vec3 p) {
+      float c = cos(uSpin), s = sin(uSpin); p.yz = vec2(c*p.y - s*p.z, s*p.y + c*p.z);
+      c = cos(uYaw); s = sin(uYaw); p.xz = vec2(c*p.x + s*p.z, -s*p.x + c*p.z); return p;
+    }
+    void main() {
+      vL = aP; vN = turn(aN); vW = turn(aP * uScl) + uPos; vW.y *= uFlip;
+      vec3 p = vW; p.xy += uBend * p.z * p.z;
+      gl_Position = uVP * vec4(p, 1.);
+    }`;
+  const FRAG = `
+    precision highp float;
+    varying vec3 vW, vN, vL;
+    uniform vec3 uCam, uCol, uScl, uCarA, uCarB; uniform float uZ, uSeed, uWet; uniform int uMat;
+    float hash(vec2 p) { p = fract(p * vec2(.1031, .1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.31); }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+      return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
+    }
+    vec3 sky(vec3 d) {
+      float h = max(d.y, 0.);
+      vec3 c = mix(vec3(.85, .33, .12), vec3(.27, .15, .24), smoothstep(0., .17, h));
+      c = mix(c, vec3(.018, .035, .09), smoothstep(.08, .55, h));
+      c += vec3(1., .45, .15) * pow(max(dot(d, normalize(vec3(-.12, .05, -1.))), 0.), 40.) * .7;
+      return c * (.25 + .75 * smoothstep(-.7, 1., -d.z));
+    }
+    vec3 lamps(vec3 p) {              // warm pools of light under the street lamps
+      float z = mod(uZ - p.z, 40.) - 20.; float x = abs(p.x) - 5.4;
+      return vec3(1., .56, .22) * exp(-z*z/75. - x*x/16.);
+    }
+    vec3 beam(vec3 car, vec3 p) {     // headlights, tail light glow and shadow for one car
+      float d = -p.z - car.y, x = p.x - car.x;
+      float w = 1.1 + max(d, 0.) * .13;
+      vec3 c = vec3(1., .93, .78) * exp(-x*x/(w*w)) * smoothstep(2., 6., d) * exp(-max(d, 0.)/24.) * 1.1;
+      return c + vec3(1., .04, .02) * exp(-x*x*.7 - pow(d + 3.4, 2.)*.55) * car.z;
+    }
+    float shade(vec3 car, vec3 p) {
+      vec2 q = abs(vec2(p.x - car.x, -p.z - car.y)) - vec2(.75, 1.95);
+      return smoothstep(-.1, .55, length(max(q, 0.)));
+    }
+    void main() {
+      vec3 v = normalize(vW - uCam), n = normalize(vN), c;
+      if (dot(n, v) > 0.) n = -n;
+      float dist = length(vW - uCam), alpha = 1.;
+      vec3 amb = mix(vec3(.05, .045, .05), vec3(.16, .15, .24), n.y*.5 + .5);
+      vec3 sun = vec3(.9, .4, .17) * max(dot(n, normalize(vec3(-.3, .35, -1.))), 0.) * .7;
+      if (uMat == 9) { gl_FragColor = vec4(uCol * smoothstep(60., 5., dist), 1.); return; }  // rain and speed lines
+      if (uMat == 8) {                                   // sky
+        c = sky(v);
+        float cl = noise(v.xz/(v.y + .12)*1.6)*.65 + noise(v.xz/(v.y + .12)*4.)*.35;
+        c = mix(c, c*.45 + vec3(.13, .05, .05), smoothstep(.45, .8, cl) * smoothstep(.02, .15, v.y));
+        c *= mix(1., .55, (uWet - 1.)*2.); if (v.y < -.004) c = vec3(.02);
+        gl_FragColor = vec4(pow(1. - exp(-c*1.7), vec3(.75)), 1.); return;
+      }
+      if (uMat == 0) {                                   // road and ground
+        vec2 w = vec2(vW.x, uZ - vW.z);
+        float fade = exp(-dist/28.);
+        float g = noise(w*vec2(9., 9.))*.5 + hash(floor(w*38.))*.5;
+        float patch1 = noise(w*vec2(.5, .09));
+        float ax = abs(w.x);
+        vec3 base = vec3(.075, .078, .085) * (.72 + .5*patch1) * mix(1., .55 + g*.9, fade);
+        base *= 1. - .16*exp(-pow(abs(abs(ax - 1.9) - .75), 2.)*9.);
+        float aa = .015 + dist*.0022;
+        float dash = step(mod(w.y, 12.), 4.5) * smoothstep(.075 + aa, .075, ax);
+        float side = smoothstep(.07 + aa, .07, abs(ax - 5.));
+        float paint = max(dash, side) * (.75 + .25*g);
+        base = mix(base, vec3(.62), paint);
+        if (ax > 6.9) base = vec3(.03, .036, .03) * (.6 + g*.7);
+        float wet = ax < 6.9 ? (smoothstep(.35, .75, patch1)*.6 + .22) * uWet : 0.;
+        vec3 r = reflect(v, normalize(vec3((g - .5)*.10*fade, 1., (g - .5)*.10*fade)));
+        r.y = abs(r.y) + .03;
+        float fr = .03 + .75*pow(1. - max(-v.y, 0.), 5.);
+        float sh = shade(uCarA, vW) * shade(uCarB, vW);
+        c = base * (amb*2.2*sh + lamps(vW)*2.1*(.25 + .75*sh) + beam(uCarA, vW)*2. + beam(uCarB, vW)*2.);
+        c += sky(r) * fr * wet * (.35 + .65*sh);
+        c += (beam(uCarA, vW) + beam(uCarB, vW)) * wet * .06;
+        vec2 ca = abs(vec2(vW.x - uCarA.x, -vW.z - uCarA.y + .8)), cb = abs(vec2(vW.x - uCarB.x, -vW.z - uCarB.y + .8));
+        float near = max(smoothstep(1.7, .7, ca.x)*smoothstep(5.5, 2., ca.y), smoothstep(1.7, .7, cb.x)*smoothstep(5.5, 2., cb.y));
+        alpha = 1. - near * min(wet, 1.) * .62;          // lets the mirrored car show through
+      } else if (uMat == 1 || uMat == 2) {               // car paint and glass
+        vec3 r = reflect(v, n);
+        bool glass = uMat == 2 && !(n.y > .72 && vL.z > -.45 && vL.z < 1.05);
+        float fr = pow(1. - max(dot(-v, n), 0.), 4.);
+        vec3 env = r.y > 0. ? sky(r) : vec3(.03, .03, .035);
+        env = mix(vec3(.03, .03, .035), env, smoothstep(-.12, .12, r.y));
+        float lz = mod(uZ - vW.z + r.z*3., 40.) - 20.;   // lamps sliding over the body
+        env += vec3(1., .62, .3) * exp(-lz*lz/9.) * smoothstep(.25, .75, r.y) * 1.3;
+        vec3 body = glass ? vec3(.008, .01, .014) : uCol;
+        c = body * (amb*4.5 + sun*1.5 + lamps(vW)*1.8 + max(n.z, 0.)*.32) + env * (glass ? .22 + .7*fr : .13 + .6*fr);
+        if (!glass && uMat == 1) {                       // panel gaps
+          float gap = smoothstep(.012, .004, abs(vL.z - .2)) + smoothstep(.012, .004, abs(vL.z + .95));
+          if (vL.y > .3 && abs(vL.x) > .8) c *= 1. - .8*min(gap, 1.);
+          c *= .45 + .55*smoothstep(.2, .55, vL.y);
+        }
+      } else if (uMat == 3) { c = uCol;                  // glowing parts
+      } else if (uMat == 4) {                            // buildings with lit windows
+        vec3 q = vL * uScl; vec2 u = abs(n.x) > .5 ? q.zy : q.xy;
+        vec2 cell = floor(u/vec2(2.4, 3.2)), f = fract(u/vec2(2.4, 3.2));
+        float win = step(.18, f.x)*step(f.x, .82)*step(.28, f.y)*step(f.y, .8)*step(abs(n.y), .5);
+        float h = hash(cell + uSeed*17.3 + n.x*5.);
+        c = vec3(.055, .055, .07) * (amb*3. + sun);
+        c = mix(c, h > .68 ? mix(vec3(1., .6, .27), vec3(.7, .8, 1.), step(.93, h))*(.25 + h*.6) : sky(reflect(v, n))*.2, win);
+      } else if (uMat == 6) {                            // finish banner
+        float k = mod(floor(vL.x*20.) + floor(vL.y*4.), 2.); c = mix(vec3(.02), vec3(1.1), k);
+      } else if (uMat == 7) {                            // soft glow
+        float a = max(1. - length(vL.xy)*2., 0.); a = a*a*a;
+        gl_FragColor = vec4(uCol*a, 1.); return;
+      } else {                                           // plain material
+        c = uCol * (amb*3.5 + sun*1.6 + lamps(vW)*1.6 + (beam(uCarA, vW) + beam(uCarB, vW))*.8);
+        vec3 r = reflect(v, n); c += sky(vec3(r.x, abs(r.y), r.z)) * .06;
+      }
+      vec3 fogDir = normalize(vec3(v.x, .02, v.z));
+      c = mix(c, sky(fogDir)*.62, 1. - exp(-pow(dist/210., 1.7)));
+      gl_FragColor = vec4(pow(1. - exp(-c*1.7), vec3(.75)), alpha);
+    }`;
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const U = {};
+  for (const n of ["uVP", "uPos", "uScl", "uYaw", "uSpin", "uBend", "uCam", "uCol", "uCarA", "uCarB", "uZ", "uSeed", "uWet", "uFlip", "uMat"]) U[n] = gl.getUniformLocation(prog, n);
+  const aP = gl.getAttribLocation(prog, "aP"), aN = gl.getAttribLocation(prog, "aN");
+  gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aN);
+
+  // --- Shapes ---
+  function mesh(verts) {           // list of x,y,z,nx,ny,nz
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    return { b, n: verts.length / 6 };
+  }
+  const boxV = [];
+  for (let axis = 0; axis < 3; axis++) for (const s of [-.5, .5]) {
+    for (const [a, b] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, -.5], [.5, .5], [-.5, .5]]) {
+      const p = [0, 0, 0], n = [0, 0, 0];
+      p[axis] = s; p[(axis + 1) % 3] = a; p[(axis + 2) % 3] = b; n[axis] = s * 2;
+      boxV.push(...p, ...n);
+    }
+  }
+  const box = mesh(boxV);
+  const quad = mesh([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, -.5], [.5, .5], [-.5, .5]].flatMap(p => [...p, 0, 0, 0, 1]));
+  // Long ground made of strips, so it can bend with the road
+  const groundV = [];
+  for (let i = 0; i < 90; i++) {
+    const z0 = 12 - 420 * Math.pow(i / 90, 1.6), z1 = 12 - 420 * Math.pow((i + 1) / 90, 1.6);
+    for (const [x, z] of [[-1, z0], [1, z0], [1, z1], [-1, z0], [1, z1], [-1, z1]]) groundV.push(x * 160, 0, z, 0, 1, 0);
+  }
+  const ground = mesh(groundV);
+  const railV = [];
+  for (let i = 0; i < 60; i++) {
+    const z0 = 10 - 330 * Math.pow(i / 60, 1.5), z1 = 10 - 330 * Math.pow((i + 1) / 60, 1.5);
+    const strip = (x0, y0, x1, y1, n) => { for (const [a, z] of [[0, z0], [1, z0], [1, z1], [0, z0], [1, z1], [0, z1]]) railV.push(a ? x1 : x0, a ? y1 : y0, z, ...n); };
+    strip(0, 0, .16, .3, [-.8, .6, 0]); strip(.16, .3, .22, .85, [-1, .1, 0]); strip(.22, .85, .45, .85, [0, 1, 0]);
+  }
+  const rail = mesh(railV);
+  // Rain falls down, speed lines stretch along the road
+  const rainV = [], lineV = [], rnd = (a, b) => a + Math.random() * (b - a);
+  const streak = (out, x, y, z, w, h, l) => { for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) out.push(x + a * w, y + b * h, z - b * l, 0, 0, 1); };
+  for (let i = 0; i < 650; i++) streak(rainV, rnd(-9, 9), rnd(0, 10), rnd(-24, 0), .014, .6, 0);
+  for (let i = 0; i < 70; i++) { const a = rnd(0, 3.14), q = rnd(4, 6.5); streak(lineV, Math.cos(a) * q, .3 + Math.sin(a) * q * .8, rnd(-40, 0), .03, 0, rnd(2, 5)); }
+  const rain = mesh(rainV), lines = mesh(lineV);
+  // Wheel: a cylinder lying on its side
+  const wheelV = [], rimV = [];
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * 6.2832, b = (i + 1) / 24 * 6.2832, A = [Math.cos(a), Math.sin(a)], B = [Math.cos(b), Math.sin(b)];
+    for (const [x, p] of [[-.5, A], [.5, A], [.5, B], [-.5, A], [.5, B], [-.5, B]]) wheelV.push(x, ...p, 0, ...p);
+    for (const s of [-1, 1]) {
+      for (const p of [[0, 0], A, B]) wheelV.push(s * .5, ...p, s, 0, 0);
+      if (i % 4 < 2) for (const p of [[0, 0], A, B]) rimV.push(s * .5, ...p, s, 0, 0);
+    }
+  }
+  const wheel = mesh(wheelV), rim = mesh(rimV);
+  // Car body: smooth skin stretched over slices [forward, half width, bottom, top]
+  function skin(slices, tuck) {
+    const N = 40, rows = [];
+    const fine = [];
+    for (let i = 0; i < slices.length - 1; i++) for (let k = 0; k < 5; k++) {
+      const t = k / 5, g = j => slices[Math.max(0, Math.min(slices.length - 1, i + j))];
+      fine.push([0, 1, 2, 3].map(c => {
+        if (!c) return g(0)[0] + (g(1)[0] - g(0)[0]) * t;
+        const p0 = g(-1)[c], p1 = g(0)[c], p2 = g(1)[c], p3 = g(2)[c];
+        return p1 + .5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+      }));
+    }
+    // Finish on the last slice
+    fine.push(slices[slices.length - 1]);
+    for (const [f, w, y0, y1] of fine) {
+      const row = [];
+      for (let i = 0; i < N; i++) {
+        const a = i / N * 6.2832, c = Math.cos(a), s = Math.sin(a), e = v => Math.sign(v) * Math.pow(Math.abs(v), .45);
+        row.push([e(c) * w * (1 - tuck * Math.max(0, e(s) * .5 + .5)), (y0 + y1) / 2 + e(s) * (y1 - y0) / 2, -f]);
+      }
+      rows.push(row);
+    }
+    const norms = rows.map(r => r.map(() => [0, 0, 0])), tris = [];
+    for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < N; j++) {
+      const k = (j + 1) % N;
+      tris.push([[i, j], [i + 1, j], [i + 1, k]], [[i, j], [i + 1, k], [i, k]]);
+    }
+    const P = ([i, j]) => rows[i][j], out = [];
+    for (const t of tris) {
+      const [a, b, c] = t.map(P), u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]);
+      let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      const mid = rows[t[0][0]].reduce((m, p) => m + p[1] / N, 0);
+      if (n[0] * a[0] + n[1] * (a[1] - mid) < 0) n = n.map(v => -v);
+      for (const [i, j] of t) n.forEach((v, q) => norms[i][j][q] += v);
+    }
+    for (const t of tris) for (const [i, j] of t) {
+      const n = norms[i][j], l = Math.hypot(...n) || 1;
+      out.push(...rows[i][j], n[0] / l, n[1] / l, n[2] / l);
+    }
+    for (const [r, nz] of [[rows[0], 1], [rows[rows.length - 1], -1]]) {
+      const my = r.reduce((m, p) => m + p[1] / N, 0);
+      for (let j = 0; j < N; j++) out.push(0, my, r[0][2], 0, 0, nz, ...r[j], 0, 0, nz, ...r[(j + 1) % N], 0, 0, nz);
+    }
+    return mesh(out);
+  }
+  const body = skin([[-2.26, .82, .4, .88], [-2.16, .92, .3, .97], [-1.7, .97, .22, 1], [-1, .96, .2, .97], [0, .92, .2, .92], [.9, .95, .2, .86], [1.6, .94, .22, .76], [2.1, .84, .26, .62], [2.26, .68, .32, .52]], .1);
+  const cabin = skin([[-1.85, .62, .84, .93], [-1.45, .68, .84, 1.1], [-.9, .72, .84, 1.3], [-.2, .73, .84, 1.38], [.4, .71, .84, 1.31], [1.25, .66, .75, .84]], .26);
+
+  // --- Drawing one thing ---
+  function put(m, mat, pos, scl, col = [0, 0, 0], yaw = 0, spin = 0) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.b);
+    gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
+    gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12);
+    gl.uniform1i(U.uMat, mat); gl.uniform3fv(U.uPos, pos); gl.uniform3fv(U.uScl, scl); gl.uniform3fv(U.uCol, col);
+    gl.uniform1f(U.uYaw, yaw); gl.uniform1f(U.uSpin, spin);
+    gl.drawArrays(gl.TRIANGLES, 0, m.n);
+  }
+  function drawCar(car, d, t) {
+    const y = Math.sin(t * 23 + car.x) * .004, yaw = car.yaw || 0, one = [1, 1, 1];
+    const at = (x, h, f) => [car.x + x * Math.cos(yaw) - f * Math.sin(yaw), h + y, -d - f * Math.cos(yaw) - x * Math.sin(yaw)];
+    const part = (m, mat, x, h, f, s, col, spin) => put(m, mat, at(x, h, f), s, col, yaw, spin);
+    const black = [.02, .02, .023], red = car.brake > 0 ? [3.5, .1, .05] : [1.25, .025, .015];
+    part(body, 1, 0, 0, 0, one, car.color);
+    part(cabin, 2, 0, 0, 0, one, car.color);
+    for (const s of [-1, 1]) {
+      for (const f of [-1.38, 1.38]) {
+        part(wheel, 5, s * .84, .36, f, [.27, .4, .4], [.004, .004, .005]);
+        part(wheel, 5, s * .85, .34, f, [.27, .34, .34], black, -car.z / .34);
+        part(rim, 5, s * .853, .34, f, [.272, .23, .23], [.35, .36, .38], -car.z / .34);
+      }
+      part(box, 3, s * .56, .76, -2.25, [.46, .045, .06], red);
+      part(box, 3, s * .74, .69, -2.24, [.1, .1, .06], red);
+      part(box, 5, s * .55, 1.06, -2.02, [.04, .18, .16], black);
+      part(box, 5, s * .99, .97, .55, [.2, .11, .15], car.color);
+      part(box, 5, s * .5, .335, -2.25, [.2, .075, .12], [.3, .3, .31]);
+      part(box, 5, s * .24, .3, -2.23, [.025, .15, .2], black);
+      part(box, 3, s * .62, .62, 2.12, [.3, .06, .1], [2.5, 2.4, 2.1]);
+    }
+    part(box, 5, 0, .35, -2.2, [1.5, .17, .14], black);
+    part(box, 5, 0, .72, -2.245, [.62, .035, .05], black);
+    part(box, 5, 0, .55, -2.265, [.46, .11, .02], [.55, .55, .5]);
+    part(box, 5, 0, 1.16, -2.06, [1.72, .035, .3], car.color);
+  }
+
+  const cell = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+
+  // --- Drawing one camera view. r = rectangle on screen, me = car to follow ---
+  function drawView(r, me, t, still, orbit = 0) {
+    const k = canvas.width / innerWidth, car = cars[me];
+    const X = r.left * k, Y = canvas.height - r.bottom * k, w = r.width * k, h = r.height * k;
+    if (w < 2 || h < 2) return;
+    gl.viewport(X, Y, w, h); gl.scissor(X, Y, w, h);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    const shake = still ? 0 : car.boost * .012;
+    const back = still ? 6 : 6.6 + car.boost * 1.2, camZ = car.z - back;
+    let cam = [car.x * .8 + Math.sin(t * 41) * shake, 2.05 + Math.cos(t * 37) * shake, 0], aim = [cam[0], cam[1] - .1, -1];
+    if (orbit) {                                    // swing round the car for the menu and the winner
+      const o = orbit * (car.x < 0 ? -1 : 1), e = Math.min(1, Math.abs(orbit) * 2), mix = (a, b) => a + (b - a) * e;
+      cam = [mix(cam[0], car.x + Math.sin(o) * 5.3), mix(cam[1], 1.35), mix(0, Math.cos(o) * 5.3 - back)];
+      aim = [mix(cam[0], car.x), mix(cam[1] - .1, .75), mix(cam[2] - 1, -back)];
+    }
+    const aspect = w / h, tanV = Math.max(.46, .36 / aspect) * (1 + Math.min(1.3, car.boost) * .12), f = 1 / tanV;
+    const near = .3, far = 1200, A = -(far + near) / (far - near), B = -2 * far * near / (far - near), fx = f / aspect;
+    const wide = innerWidth >= 900, yOff = still && !wide ? .5 : 0, xOff = still && wide ? .42 : 0;
+    // Camera matrix from where it stands (cam) and what it looks at (aim)
+    const unit = v => { const l = Math.hypot(...v); return v.map(a => a / l); };
+    const F = unit(aim.map((a, i) => a - cam[i])), R = unit([-F[2], 0, F[0]]);
+    const up = [R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0]];
+    const dot = v => v[0] * cam[0] + v[1] * cam[1] + v[2] * cam[2];
+    const m = [];
+    for (let i = 0; i < 4; i++) {
+      const vx = i < 3 ? R[i] : -dot(R), vy = i < 3 ? up[i] : -dot(up), vw = i < 3 ? F[i] : -dot(F);
+      m.push(fx * vx + xOff * vw, f * vy + yOff * vw, -A * vw + (i === 3 ? B : 0), vw);
+    }
+    gl.uniformMatrix4fv(U.uVP, false, m);
+    gl.uniform3f(U.uCam, ...cam);
+    gl.uniform1f(U.uWet, raining ? 1.5 : 1);
+    gl.uniform1f(U.uFlip, 1);
+    gl.uniform1f(U.uZ, ((camZ % 480) + 480) % 480);
+    const bend = [Math.sin(camZ / 420) * .00042 + Math.sin(camZ / 170) * .0002, Math.sin(camZ / 300) * .00008];
+    const d = cars.map(q => q.z - camZ);
+    gl.uniform3f(U.uCarA, cars[0].x, d[0], cars[0].brake > 0 ? 3 : 1);
+    gl.uniform3f(U.uCarB, cars[1].x, d[1], cars[1].brake > 0 ? 3 : 1);
+    gl.uniform2f(U.uBend, 0, 0);
+    gl.depthMask(false);
+    put(box, 8, cam, [900, 900, 900]);
+    gl.depthMask(true);
+    gl.uniform2fv(U.uBend, bend);
+    // Mirrored cars first, then the wet road over them, gives reflections
+    gl.uniform1f(U.uFlip, -1);
+    for (let i = 0; i < 2; i++) if (d[i] > -4 && d[i] < 60) drawCar(cars[i], d[i], t);
+    gl.uniform1f(U.uFlip, 1);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    put(ground, 0, [0, 0, 0], [1, 1, 1]);
+    gl.disable(gl.BLEND);
+    put(rail, 5, [6.9, 0, 0], [1, 1, 1], [.2, .2, .21]);
+    put(rail, 5, [-6.9, 0, 0], [-1, 1, 1], [.2, .2, .21]);
+    // Buildings
+    for (let i = Math.floor(camZ / 24) - 1; i < camZ / 24 + 14; i++) for (const side of [-1, 1]) {
+      const a = cell(i * 2 + side), b = cell(i * 3.7 + side * 9), tall = 12 + a * a * 58, wide = 13 + b * 9;
+      gl.uniform1f(U.uSeed, a);
+      put(box, 4, [side * (17 + b * 12 + wide / 2), tall / 2, camZ - i * 24], [wide, tall, 14 + a * 8]);
+    }
+    // Street lamps
+    const heads = [];
+    for (let i = Math.floor(camZ / 40); i < camZ / 40 + 7; i++) for (const side of [-1, 1]) {
+      const z = camZ - (i * 40 + 20);
+      put(box, 5, [side * 7.6, 3.8, z], [.13, 7.6, .13], [.09, .09, .1]);
+      put(box, 5, [side * 6.6, 7.55, z], [2.1, .09, .1], [.09, .09, .1]);
+      put(box, 3, [side * 5.8, 7.48, z], [.75, .07, .24], [3, 1.9, .95]);
+      heads.push([side * 5.8, 7.4, z + .3]);
+    }
+    if (finishZ !== null) {
+      const z = camZ - finishZ;
+      for (const side of [-1, 1]) put(box, 5, [side * 6.4, 3.2, z], [.35, 6.4, .35], [.3, .3, .32]);
+      put(box, 6, [0, 5.9, z], [12.8, 1.1, .3]);
+      put(box, 6, [0, .012, z], [10, .02, 1.2]);
+    }
+    for (let i = 0; i < 2; i++) if (d[i] > -4 && d[i] < 300) drawCar(cars[i], d[i], t);
+    // Soft glow round the lights
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
+    for (const p of heads) put(quad, 7, p, [4.2, 4.2, 1], [.5, .28, .11]);
+    cars.forEach((q, i) => {
+      if (d[i] < 3 || d[i] > 200) return;
+      const g = q.brake > 0 ? .9 : .32;
+      for (const side of [-1, 1]) put(quad, 7, [q.x + side * .62, .76, -d[i] + 2.4], [1.5, 1, 1], [g, g * .05, g * .03]);
+      if (q.boost > .1) for (const side of [-1, 1]) put(quad, 7, [q.x + side * .5, .34, -d[i] + 2.5], [.8, .6, 1], [.25 * q.boost, .4 * q.boost, q.boost]);
+    });
+    for (const q of smoke) {
+      const z = camZ - q.z, a = q.life * q.life * .085, size = 2.6 - q.life * 1.9;
+      if (z < -.6 && z > -90) put(quad, 7, [q.x, q.y, z], [size, size, 1], [a, a * .9, a * .95]);
+    }
+    if (raining) for (const y of [0, 10]) for (const z of [0, -24])
+      put(rain, 9, [car.x * .5, y - t * 13 % 10, camZ % 24 + z], [1, 1, 1], [.085, .085, .1]);
+    if (!still && car.boost > .05) for (const z of [0, -40])
+      put(lines, 9, [car.x * .5, 0, camZ % 40 + z], [1, 1, 1], [.16, .12, .09].map(v => v * car.boost));
+    gl.disable(gl.BLEND); gl.depthMask(true);
+  }
+
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.SCISSOR_TEST);
+  drawScene = (views, t) => {
+    const k = Math.min(1.6, devicePixelRatio || 1, Math.sqrt(2.4e6 / (innerWidth * innerHeight))) * quality, w = Math.round(innerWidth * k), h = Math.round(innerHeight * k);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    for (const v of views) drawView(v.rect, v.me, t, v.still, v.orbit);
+  };
+}
+</script>
+
+<!-- ========== JavaScript part 3: the game ========== -->
+<script>
+const OP_NAMES = { mul: "Multiplication", div: "Division", sub: "Subtraction", add: "Addition" };
+const STEP = 40;     // metres the car drives for each correct answer
+let stds = [1, 1], ops = [], own = false, picking = 0, raceLength = 10, wins = [0, 0], running = false, raceId = 0, used = new Set(), screen = "home";
+
+// ----- Screens -----
+function show(id) {
+  screen = id;
+  if (id === "stdScreen") { picking = 0; stdTitle(); }
+  for (const s of ["home", "stdScreen", "opScreen", "race", "result"]) $(s).classList.toggle("hidden", s !== id);
+}
+const ordinal = n => n + (["", "st", "nd", "rd"][n] || "th");
+const nameOf = i => $("name" + i).value.trim() || "Player " + (i + 1);
+const stdText = () => stds[0] === stds[1] ? ordinal(stds[0]) + " std" : ordinal(stds[0]) + " v " + ordinal(stds[1]) + " std";
+function stdTitle() { $("stdTitle").textContent = own ? nameOf(picking) + ": which std are you in?" : "Which std are you in?"; }
+for (let i = 1; i <= 10; i++) {
+  const b = document.createElement("button");
+  b.textContent = ordinal(i) + " std";
+  b.onclick = () => {
+    if (own) stds[picking] = i; else stds = [i, i];
+    if (own && !picking) { picking = 1; return stdTitle(); }
+    $("opTitle").textContent = stdText() + ": choose one or more";
+    show("opScreen");
+  };
+  $("stdList").append(b);
+}
+const ownBtn = document.createElement("button");
+ownBtn.textContent = "Each player picks their own std";
+ownBtn.className = "wide"; ownBtn.setAttribute("aria-pressed", "false");
+ownBtn.onclick = () => { own = !own; picking = 0; ownBtn.setAttribute("aria-pressed", own); stdTitle(); };
+$("stdList").append(ownBtn);
+for (const [label, n] of Object.entries(LENGTHS)) {
+  const b = document.createElement("button");
+  b.textContent = `${label} (${n})`; b.setAttribute("aria-pressed", n === raceLength);
+  b.onclick = () => { raceLength = n; for (const o of $("lengths").children) o.setAttribute("aria-pressed", o === b); };
+  $("lengths").append(b);
+}
+// Names are remembered on this device when the browser allows it
+for (const i of [0, 1]) {
+  const box = $("name" + i);
+  box.placeholder = "Player " + (i + 1);
+  try { box.value = localStorage.getItem("racer" + i) || ""; } catch (e) {}
+  box.oninput = () => { wins = [0, 0]; try { localStorage.setItem("racer" + i, box.value); } catch (e) {} };
+}
+document.querySelectorAll("[data-op]").forEach(b => b.onclick = () => {
+  const kind = b.dataset.op;                      // tap to select, tap again to remove
+  ops = ops.includes(kind) ? ops.filter(o => o !== kind) : [...ops, kind];
+  b.setAttribute("aria-pressed", ops.includes(kind));
+  $("goBtn").disabled = !ops.length;
+  $("goBtn").textContent = ops.length ? "Start race" : "Choose at least one";
+});
+$("goBtn").onclick = startRace;
+$("startBtn").onclick = $("backStd").onclick = () => show("stdScreen");
+$("changeBtn").onclick = () => { resetCars(); show("stdScreen"); };
+$("backHome").onclick = () => show("home");
+$("againBtn").onclick = startRace;
+$("exitBtn").onclick = () => { raceId++; running = false; $("count").classList.add("hidden"); resetCars(); show("stdScreen"); };
+
+// ----- Sound: made by code, no sound files needed -----
+let audio = null, engine = null, rainGain = null, hiss = null, soundOn = true;
+function startSound() {
+  if (audio) return audio.resume();
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    const filter = audio.createBiquadFilter(), gain = audio.createGain();
+    filter.type = "lowpass"; filter.frequency.value = 260; gain.gain.value = 0;
+    engine = { gain, filter, osc: [1, 1.51, .5].map(m => {
+      const o = audio.createOscillator(); o.type = "sawtooth"; o.frequency.value = 55 * m; o.connect(filter); o.start(); return { o, m };
+    }) };
+    filter.connect(gain); gain.connect(audio.destination);
+    hiss = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+    const data = hiss.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    rainGain = noise("lowpass", 1400, true).gain; rainGain.value = 0;
+  } catch (e) { audio = null; }
+}
+function noise(type, freq, forever) {             // rain and turbo rush
+  const n = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = hiss; n.loop = true; f.type = type; f.frequency.value = freq;
+  n.connect(f); f.connect(g); g.connect(audio.destination); n.start();
+  if (!forever) n.stop(audio.currentTime + 1.4);
+  return { gain: g.gain, freq: f.frequency };
+}
+function rush(size) {
+  if (!audio || !hiss || !soundOn) return;
+  const n = noise("bandpass", 400), now = audio.currentTime;
+  n.gain.setValueAtTime(.001, now); n.gain.exponentialRampToValueAtTime(.16 * size, now + .2); n.gain.exponentialRampToValueAtTime(.001, now + 1.3);
+  n.freq.exponentialRampToValueAtTime(2200, now + .4); n.freq.exponentialRampToValueAtTime(300, now + 1.3);
+}
+function beep(from, to, time) {
+  if (!audio || !soundOn) return;
+  const o = audio.createOscillator(), g = audio.createGain(), n = audio.currentTime;
+  o.type = "triangle"; o.frequency.setValueAtTime(from, n); o.frequency.exponentialRampToValueAtTime(to, n + time);
+  g.gain.setValueAtTime(.13, n); g.gain.exponentialRampToValueAtTime(.001, n + time);
+  o.connect(g); g.connect(audio.destination); o.start(); o.stop(n + time);
+}
+$("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = soundOn ? "Sound on" : "Sound off"; };
+
+// Full screen button, hidden where the browser does not support it
+const root = document.documentElement, goFull = root.requestFullscreen || root.webkitRequestFullscreen;
+document.querySelectorAll(".full").forEach(b => {
+  if (!goFull) return b.classList.add("hidden");
+  b.onclick = () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const done = goFull.call(root); if (done && done.catch) done.catch(() => {}); }
+    b.blur();
+  };
+});
+
+// ----- Build the two players -----
+const players = [0, 1].map(i => {
+  const pane = document.createElement("section"), pad = document.createElement("div"), wrap = document.createElement("div");
+  pane.className = "pane p" + (i + 1); wrap.className = "p" + (i + 1); pad.className = "pad";
+  pane.innerHTML = `
+    <div class="question">
+      <div class="head"><span class="name"></span><span class="streak">${"<i></i>".repeat(TURBO_EVERY)}</span><span class="score"></span></div>
+      <div class="sum"></div><div class="typed"></div>
+    </div>
+    <div class="msg" aria-live="polite"><span></span></div>
+    <div class="foot"><div class="speed"><b></b> <small>km/h</small><span class="place"></span></div>
+      <div class="track"><i class="dot a"></i><i class="dot b"></i></div></div>`;
+  wrap.append(pad); $("panes").append(pane); $("pads").append(wrap);
+  const f = c => pane.querySelector(c);
+  return { id: i, pane, pad, car: cars[i], sum: f(".sum"), typed: f(".typed"), score: f(".score"), name: f(".name"), place: f(".place"), pips: [...pane.querySelectorAll(".streak i")], msg: f(".msg span"), speed: f(".speed b"), text: "" };
+});
+
+// Number pad for each player
+for (const p of players) {
+  p.pad.append(...["7", "8", "9", "4", "5", "6", "1", "2", "3", "del", "0", "go"].map(key => {
+    const b = document.createElement("button");
+    b.textContent = { del: "⌫", go: "Go" }[key] || key;
+    if (key === "del") b.setAttribute("aria-label", "Delete");
+    if (key === "go") b.className = "go";
+    b.tabIndex = -1;
+    b.addEventListener("pointerdown", e => { e.preventDefault(); press(p, key); });  // both can tap together
+    b.addEventListener("click", e => { if (e.detail === 0) press(p, key); });
+    return b;
+  }));
+}
+
+// ----- Typing -----
+function press(p, key) {
+  if (!running || p.locked) return;
+  if (key === "go") return check(p);
+  p.msg.textContent = "";
+  if (key === "del") p.text = p.text.slice(0, -1);
+  else if (p.text.length < 9) p.text += key;
+  p.typed.textContent = p.text;
+}
+// Player 1 uses the main keyboard, Player 2 uses the number pad on the right
+const KEYS1 = { Backspace: "del", Space: "go" };
+const KEYS2 = { Delete: "del", NumpadEnter: "go", Enter: "go" };
+for (let i = 0; i < 10; i++) { KEYS1["Digit" + i] = "" + i; KEYS2["Numpad" + i] = "" + i; }
+document.addEventListener("keydown", e => {
+  if (!running || e.ctrlKey || e.metaKey || e.altKey) return;
+  const who = KEYS1[e.code] ? 0 : KEYS2[e.code] ? 1 : -1;
+  if (who < 0) return;
+  e.preventDefault();
+  if (!e.repeat) press(players[who], who ? KEYS2[e.code] : KEYS1[e.code]);
+});
+
+// ----- The race -----
+function resetCars() {
+  smoke = []; raining = false;
+  finishZ = null;
+  cars.forEach(c => { c.z = 0; c.gain = 0; c.want = 0; c.boost = 0; c.brake = 0; c.speed = 0; });
+}
+function scores() {
+  for (const p of players) {
+    const other = players[1 - p.id], lit = p.streak % TURBO_EVERY || (p.streak ? TURBO_EVERY : 0);
+    p.score.textContent = p.points + " pts";
+    p.place.textContent = p.points === other.points ? "Level" : p.points > other.points ? "1st" : "2nd";
+    p.pips.forEach((d, i) => d.classList.toggle("on", i < lit));
+    p.pane.querySelectorAll(".dot").forEach((d, i) => d.style.left = Math.min(100, players[i].points / (raceLength * POINTS) * 100) + "%");
+  }
+}
+function fresh(p) { p.correct = p.wrong = p.points = p.streak = p.time = p.won = 0; p.winning = false; p.missed = []; }
+function startRace() {
+  const id = ++raceId;
+  used = new Set(); running = false;
+  document.activeElement && document.activeElement.blur();
+  startSound(); resetCars();
+  raining = Math.random() < .5;                   // some races are wet
+  finishZ = raceLength * STEP;                   // the finish gate stands at the end of the road
+  $("info").textContent = stdText() + ", " + (ops.length === 4 ? "All four" : ops.map(o => OP_NAMES[o]).join(", "));
+  for (const p of players) {
+    fresh(p); p.q = null; p.name.textContent = nameOf(p.id); p.locked = true; p.text = "";
+    p.typed.className = "typed"; p.typed.textContent = ""; p.msg.textContent = ""; p.sum.textContent = "Get ready";
+  }
+  scores(); show("race");
+  let n = 0;
+  const lights = [...document.querySelectorAll(".lights i")];
+  lights.forEach(l => l.className = "");
+  $("count").classList.remove("hidden");
+  (function tick() {
+    if (id !== raceId) return;
+    if (n < 3) { setTimeout(() => { if (id !== raceId) return; lights[n++].className = "red"; beep(330, 320, .2); tick(); }, 800); return; }
+    setTimeout(() => { if (id === raceId) go(); }, 700 + Math.random() * 600);
+  })();
+  function go() {
+    lights.forEach(l => l.className = "green");
+    beep(660, 640, .5);
+    setTimeout(() => { if (id === raceId) $("count").classList.add("hidden"); }, 600);
+    running = true;
+    players.forEach(newSum);
+  }
+}
+function newSum(p) {
+  const other = players[1 - p.id].q;
+  let q, tries = 0;
+  // Never the same sum as the other player, and avoid repeats
+  do { q = sumFor(stds[p.id], pick(ops)); tries++; }
+  while ((other && other.text === q.text) || (p.q && p.q.text === q.text) || (used.has(q.text) && tries < 60));
+  used.add(q.text);
+  p.q = q; p.asked = performance.now(); p.text = ""; p.locked = false;
+  p.sum.textContent = q.text;
+  p.typed.className = "typed"; p.typed.textContent = ""; p.msg.textContent = "";
+}
+function check(p) {
+  if (!p.text) return;
+  const id = raceId;
+  p.locked = true;
+  p.time += performance.now() - p.asked;
+  if (Number(p.text) === p.q.answer) {
+    p.correct++; p.streak++;
+    const turbo = p.streak % TURBO_EVERY === 0, won = POINTS + (turbo ? TURBO_BONUS : 0);
+    p.points += won;
+    p.typed.className = "typed good"; p.msg.textContent = (turbo ? "Turbo! +" : "+") + won;
+    p.car.want = p.points / POINTS * STEP; p.car.boost = turbo ? 1.7 : 1;
+    beep(420, turbo ? 1500 : 1050, .3); rush(turbo ? 1.6 : .8); scores();
+    if (p.points >= raceLength * POINTS) {
+      running = false;
+      for (const q of players) q.locked = true;
+      p.car.want += 25;                           // drive on through the gate
+      p.winning = true;
+      return;
+    }
+    setTimeout(() => { if (running && id === raceId) newSum(p); }, 450);
+  } else {
+    p.wrong++; p.streak = 0; p.missed.push(p.q); scores();
+    try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}
+    p.typed.className = "typed bad"; p.msg.textContent = "Answer: " + p.q.answer;
+    p.car.brake = 1;
+    beep(170, 80, .4);
+    setTimeout(() => { if (running && id === raceId) newSum(p); }, WRONG_WAIT);
+  }
+}
+function finish(p) {
+  p.winning = false; p.won = performance.now(); wins[p.id]++;
+  const id = raceId;
+  p.msg.textContent = "Winner!";
+  beep(520, 1300, .7);
+  setTimeout(() => {
+    if (id !== raceId) return;
+    $("winner").textContent = nameOf(p.id) + " wins";
+    $("tally").textContent = `Race wins: ${nameOf(0)} ${wins[0]}, ${nameOf(1)} ${wins[1]}`;
+    $("rows").replaceChildren(...players.map(q => {
+      const tr = document.createElement("tr"), tries = q.correct + q.wrong;
+      for (const v of [nameOf(q.id), q.points, q.correct, q.wrong, tries ? (q.time / tries / 1000).toFixed(1) + " s" : "-"]) tr.insertCell().textContent = v;
+      return tr;
+    }));
+    const missed = players.flatMap(q => q.missed.map(m => ({ who: nameOf(q.id), m })));
+    $("reviewBox").classList.toggle("hidden", !missed.length);
+    $("review").replaceChildren(...missed.map(({ who, m }) => {
+      const li = document.createElement("li"), b = document.createElement("b");
+      b.textContent = m.answer; li.append(`${who}: ${m.text} = `, b); return li;
+    }));
+    show("result");
+  }, 2600);
+}
+
+// ----- Runs every frame -----
+let last = performance.now(), before0 = last, checked = last, slow = 16;
+function loop(now) {
+  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)), t = now / 1000;
+  last = now;
+  // Cars stand still until a correct answer gives them more road to drive
+  for (const c of cars) {
+    const before = c.gain;
+    c.gain += (c.want - c.gain) * Math.min(1, dt * 1.8);
+    if (c.want - c.gain < .05) c.gain = c.want;
+    c.z = c.gain;
+    c.boost = Math.max(0, c.boost - dt * .6);
+    c.brake = Math.max(0, c.brake - dt);
+    c.speed += ((dt ? (c.gain - before) / dt : 0) - c.speed) * Math.min(1, dt * 8);
+  }
+  // Tyre smoke when a car launches
+  for (const c of cars) if (c.boost > .55 && smoke.length < 70 && Math.random() < dt * 45)
+    smoke.push({ x: c.x + (Math.random() < .5 ? -.85 : .85), y: .3, z: c.z - 1.7, life: 1 });
+  for (const q of smoke) { q.life -= dt * .9; q.y += dt * .5; }
+  smoke = smoke.filter(q => q.life > 0);
+  // Slow phone? Lower the picture sharpness a little so it stays smooth
+  slow = slow * .97 + (now - before0) * .03; before0 = now;
+  if (slow > 30 && quality > .5 && now - checked > 1500) { quality -= .12; checked = now; }
+  for (const p of players) {
+    if (screen === "race") p.speed.textContent = Math.max(0, Math.round(p.car.speed * 3.6));
+    if (p.winning && p.car.z > finishZ) finish(p);
+  }
+  if (engine) {
+    const top = Math.max(cars[0].speed, cars[1].speed);
+    engine.gain.gain.value = soundOn && screen === "race" ? .035 : 0;
+    if (rainGain) rainGain.value = soundOn && raining && screen === "race" ? .03 : 0;
+    engine.osc.forEach(o => o.o.frequency.value = (38 + top * .9) * o.m);
+    engine.filter.frequency.value = 180 + top * 7;
+  }
+  if (screen === "race") drawScene(players.map(p => ({ rect: p.pane.getBoundingClientRect(), me: p.id, orbit: p.won ? Math.min(1, (now - p.won) / 2200) * .85 : 0 })), t);
+  else drawScene([{ rect: { left: 0, bottom: innerHeight, width: innerWidth, height: innerHeight }, me: screen === "result" && players[1].won ? 1 : 0, still: true, orbit: .72 + Math.sin(t * .25) * .13 }], t);
+  requestAnimationFrame(loop);
+}
+document.addEventListener("visibilitychange", () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); before0 = performance.now(); });
+players.forEach(fresh);
+resetCars();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
   <meta name="description" content="Maths Street Race, made by Shlok Barnwal. Free 2 player maths racing game for 1st to 10th std: add, subtract, multiply, divide and race your friend.">
 
 <!-- ========== CSS: how the page looks ========== -->
